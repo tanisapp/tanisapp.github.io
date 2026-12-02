@@ -1,4 +1,4 @@
-/* tanisapp.com tanıtım sayfası (site/), bekleme listesinin (waitlist/public/styles.css) tasarımından, in the app's two themes (src/client/styles/tokens.css): Şafak Pembesi by day (the app's
+/* tanisapp.com tanıtım sayfası (site/): tek ekran ana sayfa ve /hakkinda. Renkler bekleme listesinin (waitlist/public/styles.css) tasarımından, in the app's two themes (src/client/styles/tokens.css): Şafak Pembesi by day (the app's
    "sabah", research/tasarim/2026-11-26/sabah) and Gece Gülü by night (research/tasarim/2026-11-14/renk), chosen by the
    device's light/dark setting. Bordo (#8B1E3F) for the one main action in both, rose for marks. Colours live only in
    the two token blocks below; the rules use the names. Mobile first. */
@@ -121,177 +121,93 @@ a { color: inherit; }
 .text-link { color: var(--c-ink); text-decoration: underline; text-decoration-color: var(--c-underline); text-underline-offset: 3px; }
 .text-link:hover { text-decoration-color: var(--c-rose); }
 
-/* ---------- frame ---------- */
-.site { position: relative; display: flex; flex-direction: column; min-height: 100vh; }
-.top { position: absolute; z-index: 3; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between;
-  padding: calc(env(safe-area-inset-top) + var(--s-4)) var(--gutter) 0; }
+/* ---------- tek ekran (2 Aralık 2026): telefonda kaydırmadan logo, başlık, tek cümle, tek düğme ve bir buluşma kartı ---------- */
+.page { position: relative; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden;
+  background:
+    radial-gradient(70% 45% at 85% 8%, var(--c-pool-rose) 0%, transparent 70%),
+    radial-gradient(60% 40% at 0% 100%, var(--c-pool-wine) 0%, transparent 70%),
+    var(--c-bg) var(--grain); }
+.page::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--grain); }
+.top { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top) + var(--s-4)) var(--gutter) 0; }
 .mark { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--hit); font: 750 1.375rem/1 var(--font-sans); letter-spacing: -0.03em; text-decoration: none; color: var(--c-ink); }
 .mark-icon { color: var(--c-rose); }
-.top-tag { font: var(--t-eyebrow); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-ink-2); }
+.top-link { font: var(--t-label); color: var(--c-ink-2); text-decoration: none; min-height: var(--hit); display: inline-flex; align-items: center; }
+.top-link:hover { color: var(--c-ink); }
 
-.layout { flex: 1; display: grid; }
+.hero { position: relative; z-index: 1; display: grid; align-content: center; gap: var(--s-5); width: 100%; max-width: 560px; margin: 0 auto; padding: var(--s-6) var(--gutter); }
 
-/* ---------- the stage: a rose night with three examples from the app ---------- */
-.stage {
-  position: relative;
-  overflow: hidden;
-  height: 360px;
-  background:
-    radial-gradient(60% 55% at 12% 18%, var(--c-pool-wine) 0%, transparent 70%),
-    radial-gradient(55% 50% at 92% 12%, var(--c-pool-rose) 0%, transparent 72%),
-    radial-gradient(70% 60% at 55% 105%, var(--c-pool-bordo) 0%, transparent 70%),
-    var(--c-bg-deep);
-}
-/* The stage fades into the page (::before), and one grain lies over all of it (::after), the same grain as the page's.
-   A grain inside the fade doubled it and drew a hard line across the stage (390-bekleme-ilk-ekran, 1 Dec 2026). */
-.stage::before { content: ''; position: absolute; inset: auto 0 0; height: 38%; pointer-events: none;
-  background: linear-gradient(to bottom, transparent 0%, var(--c-bg) 100%); }
-.stage::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: var(--grain); }
+/* the one proof of the product: a small, tilted plan card above the headline */
+.plan { justify-self: end; width: min(236px, 70%); padding: var(--s-3) 14px 14px; border: 1px solid var(--c-glass-line); border-radius: var(--r-card);
+  background: var(--c-glass); -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); box-shadow: var(--sh-card);
+  transform: rotate(2deg); margin-bottom: calc(-1 * var(--s-2)); }
+.plan-label { font: var(--t-eyebrow); letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-rose); }
+.plan-when { margin-top: var(--s-2); font: 600 1rem/1.25 var(--font-sans); }
+.plan-where { font: var(--t-caption); color: var(--c-on-glass-2); }
+.plan-go { display: inline-flex; align-items: center; min-height: 28px; margin-top: 10px; padding: 0 12px; border-radius: var(--r-pill);
+  background: var(--c-cta); color: var(--c-on-cta); font: 600 0.8125rem/1 var(--font-sans); }
 
-.card { position: absolute; z-index: 1; border: 1px solid var(--c-glass-line); border-radius: var(--r-card); background: var(--c-glass);
-  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%); box-shadow: var(--sh-card); }
+.headline { font: var(--t-headline); letter-spacing: -0.02em; text-wrap: balance; }
+.headline span { display: block; }
+.headline .soft { font-style: italic; color: var(--c-rose); }
+.lede { font: var(--t-lede); color: var(--c-ink-2); text-wrap: pretty; max-width: 40ch; }
 
-.card-answer { left: var(--gutter); right: 64px; bottom: 44px; padding: 14px var(--s-4) var(--s-4); }
-.card-q { font: var(--t-caption); color: var(--c-on-glass-2); }
-.card-a { margin-top: 6px; max-width: 24ch; font: 400 1.3125rem/1.22 var(--font-serif); text-wrap: balance; }
-.card-heart { position: absolute; right: -14px; bottom: -14px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
-  background: var(--c-pool-bordo); color: var(--c-rose); border: 1px solid var(--c-heart-line); box-shadow: var(--sh-card); }
-
-.card-plan { right: var(--gutter); top: 76px; width: min(232px, 64%); padding: var(--s-3) 14px 14px; transform: rotate(1.5deg); }
-.card-label { font: var(--t-eyebrow); letter-spacing: 0.06em; text-transform: uppercase; color: var(--c-rose); }
-.card-plan-when { margin-top: var(--s-2); font: 600 1rem/1.25 var(--font-sans); }
-.card-plan-where { font: var(--t-caption); color: var(--c-on-glass-2); }
-.card-plan-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
-.pill { display: inline-flex; align-items: center; min-height: 26px; padding: 0 10px; border-radius: var(--r-pill); border: 1px solid var(--c-glass-line); font: 600 0.8125rem/1 var(--font-sans); color: var(--c-ink-2); white-space: nowrap; }
-.pill-on { background: var(--c-cta); border-color: transparent; color: var(--c-on-cta); }
-
-.card-safe { display: none; align-items: center; gap: 10px; padding: 10px 14px; border-radius: var(--r-pill); font: var(--t-caption); color: var(--c-ink-2); }
-.card-safe b { color: var(--c-ink); font-weight: 650; }
-.card-safe-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--c-sage); box-shadow: 0 0 0 4px var(--c-sage-halo); }
-
-/* ---------- the pitch and the form ---------- */
-.pitch { position: relative; z-index: 2; display: grid; gap: var(--s-5); align-content: start; width: 100%; max-width: 560px;
-  margin: calc(-1 * var(--s-6)) auto 0; padding: 0 var(--gutter) var(--s-12); }
-.eyebrow { font: var(--t-eyebrow); letter-spacing: 0.1em; text-transform: uppercase; color: var(--c-rose); }
-.headline { margin-top: calc(-1 * var(--s-2)); font: var(--t-headline); letter-spacing: -0.02em; text-wrap: balance; }
-.headline-line { display: block; }
-.headline-line--soft { font-style: italic; color: var(--c-rose); }
-.lede { font: var(--t-lede); color: var(--c-ink-2); text-wrap: pretty; max-width: 46ch; }
-
-/* ---------- buttons ---------- */
-.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 var(--s-6); border: 0; border-radius: var(--r-pill);
-  font: var(--t-button); cursor: pointer; transition: transform var(--dur-fast) var(--ease-out); }
-.btn-primary { width: 100%; background: var(--c-cta); color: var(--c-on-cta); box-shadow: var(--sh-btn); }
+.cta { display: grid; gap: var(--s-3); margin-top: var(--s-2); }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 var(--s-6); border-radius: var(--r-pill);
+  font: var(--t-button); text-decoration: none; transition: transform var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out); }
+.btn-primary { background: var(--c-cta); color: var(--c-on-cta); box-shadow: var(--sh-btn); }
 .btn-primary:hover { background: var(--c-cta-hover); }
 .btn-primary:active { background: var(--c-cta-press); transform: scale(0.985); }
-.btn-primary[disabled] { cursor: progress; opacity: 0.75; }
-.btn-quiet { width: 100%; background: transparent; color: var(--c-ink); border: 1px solid var(--c-line-strong); }
-.btn-quiet:hover { border-color: var(--c-ink); }
-.btn-quiet:active { transform: scale(0.985); }
+.cta-note { font: var(--t-caption); color: var(--c-ink-2); text-align: center; }
 
-.points { display: grid; gap: var(--s-4); margin-top: var(--s-6); padding-top: var(--s-6); border-top: 1px solid var(--c-hairline); }
-.point { display: grid; grid-template-columns: 36px 1fr; gap: var(--s-3); color: var(--c-ink-2); }
-.point b { color: var(--c-ink); font-weight: 650; }
-.point-n { font: 400 1.125rem/1.35 var(--font-serif); color: var(--c-rose); }
+.foot { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-1) var(--s-4);
+  padding: var(--s-4) var(--gutter) calc(var(--s-5) + env(safe-area-inset-bottom)); font: var(--t-caption); color: var(--c-ink-2); }
+.foot a { color: var(--c-ink-2); text-decoration: underline; text-decoration-color: var(--c-underline); text-underline-offset: 3px; }
+.foot a:hover { color: var(--c-ink); }
 
-.foot { display: grid; gap: var(--s-1); padding: var(--s-6) var(--gutter) calc(var(--s-8) + env(safe-area-inset-bottom)); border-top: 1px solid var(--c-hairline);
-  font: var(--t-caption); color: var(--c-ink-3); text-align: center; }
+/* entrance */
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+@keyframes settle { from { opacity: 0; transform: translateY(14px) rotate(2deg) scale(0.97); } to { opacity: 1; transform: rotate(2deg); } }
+.plan { animation: settle 700ms var(--ease-out) both 80ms; }
+.headline, .lede, .cta { animation: rise 700ms var(--ease-out) both; }
+.lede { animation-delay: 80ms; }
+.cta { animation-delay: 160ms; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; } }
 
-
-/* ---------- entrance ---------- */
-@keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-@keyframes settle { from { opacity: 0; transform: translateY(18px) rotate(var(--tilt, 0deg)) scale(0.97); } to { opacity: 1; transform: rotate(var(--tilt, 0deg)); } }
-.card { animation: settle var(--dur-enter) var(--ease-out) both; }
-.card-plan { --tilt: 1.5deg; animation-delay: 120ms; }
-.card-answer { animation-delay: 240ms; }
-.card-safe { --tilt: -1deg; animation-delay: 360ms; }
-.eyebrow, .headline, .lede, .ask { animation: rise var(--dur-enter) var(--ease-out) both; }
-.headline { animation-delay: 60ms; }
-.lede { animation-delay: 120ms; }
-.ask { animation-delay: 180ms; }
-
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+/* short phones (320x568 and the like): the card shrinks so the button stays on the first screen */
+@media (max-height: 640px) {
+  .hero { gap: var(--s-3); padding-top: var(--s-2); }
+  .plan { width: min(200px, 60%); padding: 10px 12px; }
+  .plan-go { display: none; }
+  .headline { font-size: 2rem; }
 }
-
-/* ---------- phones: the two cards must not cover each other at real phone heights (review 2 Dec 2026, 390x664) ---------- */
-@media (max-width: 419px) {
-  .card-plan-actions .pill:not(.pill-on) { display: none; }
-  .card-answer { bottom: 36px; }
-}
-@media (max-width: 379px) {
-  .stage { height: 396px; }
-  .card-plan { top: 72px; }   /* below the 44px survey link in the bar */
-  .card-a { font-size: 1.1875rem; }
-}
-
-/* ---------- wider phones ---------- */
-@media (min-width: 420px) {
-  .card-safe { display: inline-flex; position: absolute; left: var(--gutter); top: 84px; max-width: 46%; transform: rotate(-1deg); }
-  .card-plan { top: 132px; }
-}
-
-/* ---------- tablets and up: the stage becomes a panel beside the form ---------- */
+/* desktop: text on the left, the card beside it (it covered the headline when floated, review 2 Dec) */
 @media (min-width: 960px) {
   :root { --gutter: 40px; }
-  .top { padding-top: var(--s-6); }
-  .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(32px, 4vw, 72px); align-items: start;
-    width: 100%; max-width: 1360px; margin: 0 auto; padding: 104px var(--gutter) var(--s-16); }
-  .pitch { order: 1; margin: 0; padding: var(--s-6) 0 0; max-width: 560px; justify-self: end; gap: var(--s-6); }
-  .stage { order: 2; position: sticky; top: var(--s-6); height: min(760px, calc(100vh - 2 * var(--s-6))); min-height: 600px; border-radius: var(--r-stage);
-    border: 1px solid var(--c-hairline); box-shadow: var(--sh-stage); }
-  .stage::before { display: none; }
-  .card-plan { top: 15%; right: 10%; width: 300px; padding: var(--s-4) 18px 18px; }
-  .card-plan-when { font-size: 1.25rem; }
-  .card-plan-where { font-size: 0.9375rem; }
-  .pill { min-height: 32px; padding: 0 14px; font-size: 0.8125rem; }
-  .card-answer { left: 9%; right: auto; bottom: 14%; width: min(420px, 74%); padding: var(--s-5) var(--s-6) var(--s-6); }
-  .card-q { font-size: 0.9375rem; }
-  .card-a { font-size: 1.875rem; line-height: 1.18; }
-  .card-heart { width: 56px; height: 56px; right: -18px; bottom: -18px; }
-  .card-safe { top: auto; bottom: 48%; left: 12%; max-width: none; padding: 12px 18px; font-size: 0.875rem; }
-  .foot { grid-auto-flow: column; justify-content: space-between; max-width: 1360px; width: 100%; margin: 0 auto; text-align: left; border-top-color: transparent; }
+  .hero { max-width: 1040px; grid-template-columns: minmax(0, 1fr) 300px; column-gap: 72px; row-gap: var(--s-6); }
+  .headline, .lede, .cta { grid-column: 1; }
+  .plan { grid-column: 2; grid-row: 1 / span 3; align-self: center; justify-self: stretch; width: auto; margin: 0; padding: var(--s-4) 18px 18px; }
+  .plan-when { font-size: 1.25rem; }
+  .btn-primary { justify-self: start; min-width: 280px; }
+  .cta { justify-items: start; }
+  .cta-note { text-align: left; }
 }
 
-
-/* ---------- the survey card: the page's one action (replaces the waitlist form, decision 2 Dec 2026) ---------- */
-.ask { display: grid; gap: var(--s-4); margin-top: var(--s-2); padding: var(--s-6) var(--s-5) var(--s-5); border: 1px solid var(--c-hairline);
-  border-radius: calc(var(--r-card) + 6px); background: var(--c-form); box-shadow: var(--sh-card); }
-.ask-title { font: 400 1.625rem/1.15 var(--font-serif); letter-spacing: -0.01em; text-wrap: balance; }
-.ask-text { color: var(--c-ink-2); text-wrap: pretty; }
-.ask-facts { display: flex; flex-wrap: wrap; gap: var(--s-2); }
-.fact { display: inline-flex; align-items: center; gap: 6px; min-height: 30px; padding: 0 12px; border-radius: var(--r-pill);
-  background: var(--c-sage-wash); color: var(--c-sage); font: 600 0.8125rem/1 var(--font-sans); }
-.fact::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
-.ask .btn-primary { text-decoration: none; }
-.ask-more { font: var(--t-caption); color: var(--c-ink-2); text-align: center; text-wrap: pretty; }
-.foot a { color: var(--c-ink-2); }
-
-@media (min-width: 960px) {
-  .ask { padding: var(--s-8) var(--s-8) var(--s-6); }
-  .ask-title { font-size: 1.875rem; }
-}
-
-/* fixed stage height between phone and desktop: at 52svh the plan card met the answer card (430x740, 768x700) */
-@media (min-width: 420px) and (max-width: 959px) {
-  .stage { height: 460px; }
-}
-/* 420-559px: the third card wraps to two lines and meets the plan card's corner (measured at 420, 430, 500) */
-@media (min-width: 420px) and (max-width: 559px) {
-  .card-safe { display: none; }
-}
-
-/* ---------- the survey link in the bar: phones see the one action without scrolling ---------- */
-.top-cta { display: inline-flex; align-items: center; min-height: var(--hit); padding: 0 var(--s-4); border-radius: var(--r-pill);
-  border: 1px solid var(--c-glass-line); background: var(--c-glass);
-  -webkit-backdrop-filter: blur(18px) saturate(140%); backdrop-filter: blur(18px) saturate(140%);
-  box-shadow: var(--sh-card); color: var(--c-rose); font: var(--t-label); text-decoration: none;
-  transition: transform var(--dur-fast) var(--ease-out); }
-.top-cta:hover { border-color: var(--c-rose); }
-.top-cta:active { transform: scale(0.97); }
-.ask { scroll-margin-top: var(--s-4); }
-html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-@media (max-width: 959px) { .top-tag { display: none; } }
-@media (min-width: 960px) { .top-cta { display: none; } }
+/* ---------- /hakkinda ---------- */
+.doc { position: relative; z-index: 1; width: 100%; max-width: 620px; margin: 0 auto; padding: var(--s-8) var(--gutter) var(--s-12); }
+.doc h1 { font: var(--t-headline); font-size: clamp(2rem, 1.6rem + 1.8vw, 2.75rem); letter-spacing: -0.02em; }
+.doc h1 .soft { font-style: italic; color: var(--c-rose); display: block; }
+.doc h2 { margin-top: var(--s-10); font: 400 1.5rem/1.2 var(--font-serif); }
+.doc p, .doc li { color: var(--c-ink-2); }
+.doc p + p, .doc h2 + p { margin-top: var(--s-3); }
+.doc .intro { margin-top: var(--s-4); font: var(--t-lede); }
+.doc ul { display: grid; gap: var(--s-3); margin-top: var(--s-4); }
+.doc li { display: grid; grid-template-columns: 22px 1fr; gap: var(--s-2); }
+.doc li::before { content: '·'; color: var(--c-rose); font: 700 1.25rem/1.1 var(--font-sans); }
+.doc li.no::before { content: '–'; color: var(--c-ink-2); }
+.doc b { color: var(--c-ink); font-weight: 650; }
+.doc .back { display: inline-flex; margin-top: var(--s-10); }
+.two { display: grid; gap: var(--s-6); margin-top: var(--s-4); }
+@media (min-width: 720px) { .two { grid-template-columns: 1fr 1fr; } }
+.two h3 { font: var(--t-eyebrow); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-rose); }
+.two .muted h3 { color: var(--c-ink-2); }
+.two ul { margin-top: var(--s-3); }
