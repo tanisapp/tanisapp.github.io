@@ -120,6 +120,8 @@ a { color: inherit; }
 
 .text-link { color: var(--c-ink); text-decoration: underline; text-decoration-color: var(--c-underline); text-underline-offset: 3px; }
 .text-link:hover { text-decoration-color: var(--c-rose); }
+/* a link inside a line: padding on an inline box takes taps, not room, so the line stays as it was (about var(--hit) tall) */
+.doc .text-link { padding-block: 0.85em; }
 
 /* ---------- tek ekran (2 Aralık 2026): telefonda kaydırmadan logo, başlık, tek cümle, tek düğme ve bir buluşma kartı ---------- */
 .page { position: relative; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; overflow: hidden;
@@ -161,7 +163,9 @@ a { color: inherit; }
 
 .foot { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: var(--s-1) var(--s-4);
   padding: var(--s-4) var(--gutter) calc(var(--s-5) + env(safe-area-inset-bottom)); font: var(--t-caption); color: var(--c-ink-2); }
-.foot a { color: var(--c-ink-2); text-decoration: underline; text-decoration-color: var(--c-underline); text-underline-offset: 3px; }
+.foot a { color: var(--c-ink-2); text-decoration: underline; text-decoration-color: var(--c-underline); text-underline-offset: 3px;
+  /* var(--hit) tall to the finger, the same size to the eye: the padding is given back by the margin */
+  --foot-pad: calc((var(--hit) - 1.45em) / 2); padding-block: var(--foot-pad); margin-block: calc(-1 * var(--foot-pad)); }
 .foot a:hover { color: var(--c-ink); }
 
 /* entrance */

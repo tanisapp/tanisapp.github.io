@@ -68,16 +68,33 @@
   const CORNER = { sen: [0.15, 0.16], o: [0.85, 0.84] };
   const MID = [0.5, 0.5];
   const CLOSE_DROP = 0.12; // with the closing in front, the met light settles a little lower than the words
-  // the big words, on the light run (0..1): fade in [a, b], fade out [c, d]; which light each one rides
+  /* the light run, in screens (1 screen = 100lvh = the stage's own height): each word holds for a screen, with a short
+     cross-fade between two, then the closing. The thresholds below (lt = share of the light run, 0..1) come from it */
+  const LIGHT_STOPS = [
+    ['sen', 1.0], ['toO', 0.4], ['o', 1.0], ['toOrtasi', 0.4], ['ortasi', 1.0], ['toOlur', 0.4], ['olur', 1.0],
+    ['toClose', 0.5], ['close', 1.0],
+  ];
+  const LIGHT_SCREENS = LIGHT_STOPS.reduce((sum, [, len]) => sum + len, 0);
+  const ls = (screens) => screens / LIGHT_SCREENS; // a length in screens as a share of the light run
+  const LSTOP = Object.fromEntries(LIGHT_STOPS.map(([name, len], i) => {
+    const from = LIGHT_STOPS.slice(0, i).reduce((sum, [, l]) => sum + l, 0);
+    return [name, [ls(from), ls(from + len)]];
+  }));
+  // a word fades in over the move before its stop and out over the move after it (screens from the move's ends)
+  const WORD_IN = { first: ls(0.134), after: ls(0.07), before: ls(0.03) };
+  const WORD_OUT = { after: ls(0.04), before: ls(0.06) };
+  const wordIn = (move, stop) => (move ? [LSTOP[move][0] + WORD_IN.after, LSTOP[stop][0] - WORD_IN.before] : [0, WORD_IN.first]);
+  const wordOut = (stop, move) => [LSTOP[stop][1] + WORD_OUT.after, LSTOP[move][1] - WORD_OUT.before];
+  // the big words: fade in [a, b], fade out [c, d]; which light each one rides
   const WORDS = {
-    sen: { in: [0.0, 0.07], out: [0.19, 0.26], ride: 'sen' },
-    o: { in: [0.18, 0.25], out: [0.37, 0.44], ride: 'o' },
-    ortasi: { in: [0.4, 0.47], out: [0.55, 0.61], ride: 'mid' },
-    olur: { in: [0.57, 0.63], out: [2, 2], ride: 'mid', rest: 0 }, // gives way to the closing
+    sen: { in: wordIn(null, 'sen'), out: wordOut('sen', 'toO'), ride: 'sen' },
+    o: { in: wordIn('toO', 'o'), out: wordOut('o', 'toOrtasi'), ride: 'o' },
+    ortasi: { in: wordIn('toOrtasi', 'ortasi'), out: wordOut('ortasi', 'toOlur'), ride: 'mid' },
+    olur: { in: wordIn('toOlur', 'olur'), out: [2, 2], ride: 'mid', rest: 0 }, // gives way to the closing
   };
-  const APPROACH = [0.03, 0.66]; // the two lights travel to the middle
-  const MERGE = [0.5, 0.74]; // and become one
-  const CLOSE = [0.74, 0.88]; // the closing comes up in front
+  const APPROACH = [0.02, 0.6]; // the two lights travel to the middle (they meet just before "olur")
+  const MERGE = [0.5, 0.7]; // and become one, with the scroll
+  const CLOSE = [LSTOP.olur[1] + ls(0.03), LSTOP.close[0]]; // the closing comes up in front, whole by its stop
 
   /* ---------- small maths ---------- */
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -345,7 +362,12 @@
     put(close, 'opacity', String(r2(c)));
     put(close, 'transform', `translate3d(0, ${r2((1 - c) * 28)}px, 0) scale(${r2((0.97 + c * 0.03) * 1000) / 1000})`);
     const on = c > 0.5;
-    if (on !== live.closeOn) { live.closeOn = on; close.toggleAttribute('data-on', on); }
+    if (on !== live.closeOn) {
+      live.closeOn = on;
+      close.toggleAttribute('data-on', on);
+      // the closing has its own button: the header's one steps aside (masa.css), out of sight and out of the tab order
+      root.toggleAttribute('data-close', on);
+    }
   };
 
   // without WebGL: three soft gradients, moved and scaled with transform
@@ -458,7 +480,15 @@
   };
   const onVisible = () => { if (!document.hidden) { live.still = 0; wake(); } };
   // keyboard: the closing is always in the page; tabbing into it brings its moment on screen
-  const onFocus = () => { if (enabled && !live.closeOn) scrollTo(0, Math.ceil(view.lEnd)); };
+  const onFocus = () => {
+    if (!enabled || live.closeOn) return;
+    scrollTo(0, Math.ceil(view.lEnd));
+    // land there at once, as onHash does: the scene does not play through in half a second
+    live.ty = scrollY;
+    live.y = live.ty;
+    dispatchEvent(new Event('masa-jump'));
+    wake();
+  };
   // a link to the closing (#l-title) lands where the closing is shown, not on an empty stretch of the run
   const hashTarget = () => {
     const id = decodeURIComponent(location.hash.slice(1));
@@ -537,6 +567,8 @@
   const enable = () => {
     if (enabled) return;
     enabled = true;
+    // the light run's length comes from LIGHT_STOPS (isik.css falls back to the same length)
+    root.style.setProperty('--l-run-h', String(Math.round((LIGHT_SCREENS + 1) * 1000) / 1000));
     root.classList.add('is-light');
     measure();
     live.ty = scrollY;
@@ -575,6 +607,7 @@
     canvas.removeEventListener('webglcontextrestored', onRestored);
     root.classList.remove('is-light');
     root.removeAttribute('data-night');
+    root.removeAttribute('data-close');
     styled().forEach((el) => { el.style.transform = ''; el.style.opacity = ''; el.style.filter = ''; el.style.backgroundColor = ''; el.removeAttribute('data-on'); });
     written = new WeakMap();
     ticks.forEach((li) => li.removeAttribute('data-on'));

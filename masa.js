@@ -49,13 +49,40 @@
   };
   const ORDER = ['answer', 'note', 'match', 'ilk', 'plan', 'cup', 'tea'];
   const SETTLE_DELAY = { answer: 0, note: 0, match: 1, ilk: 2, plan: 3, cup: 4, tea: 5 };
-  // when each object is lifted toward the camera: [from, to, height px]
-  const SPOT = { answer: [0.12, 0.37, 80], note: [0.16, 0.37, 58], match: [0.35, 0.53, 80], ilk: [0.51, 0.65, 70], plan: [0.63, 0.97, 46] };
-  const FLIP = [0.72, 0.86];
-  const LIKE_AT = 0.22;
-  const STEP_AT = [0.12, 0.35, 0.52, 0.7];
-  // the run is longer than the Masa scene: the scene plays over SHARE of it, the rest is dusk (shared with isik.js)
-  const SHARE = Math.min(1, Math.max(0.5, parseFloat(run.getAttribute('data-share')) || 1));
+
+  /* ---------- the run, in screens (1 screen = 100lvh = the stage's own height) ----------
+     The one table the scene is timed by: each stop holds still long enough to read, with a short move between two.
+     Every threshold below is derived from it (t = share of the scene, 0..1). */
+  const MASA_STOPS = [
+    ['hero', 0.8], ['toAnswer', 0.4], ['answer', 1.1], ['toMatch', 0.4], ['match', 1.0], ['toIlk', 0.4], ['ilk', 1.0],
+    ['toPlan', 0.4], ['plan', 0.8], ['flip', 0.4], ['kabul', 1.1], ['exit', 0.2],
+  ];
+  const DUSK_SCREENS = 0.6; // after the scene: the table goes dark while isik.js lights the room
+  const SCENE_SCREENS = MASA_STOPS.reduce((sum, [, len]) => sum + len, 0);
+  const RUN_SPAN_SCREENS = SCENE_SCREENS + DUSK_SCREENS; // the run scrolls this far; it is one screen taller
+  // the scene plays over SHARE of the run, the rest is dusk (isik.js reads it from data-share)
+  const SHARE = SCENE_SCREENS / RUN_SPAN_SCREENS;
+  const sc = (screens) => screens / SCENE_SCREENS; // a length in screens as a share of the scene
+  const STOP = Object.fromEntries(MASA_STOPS.map(([name, len], i) => {
+    const from = MASA_STOPS.slice(0, i).reduce((sum, [, l]) => sum + l, 0);
+    return [name, [sc(from), sc(from + len)]];
+  }));
+  const middle = (name) => (STOP[name][0] + STOP[name][1]) / 2;
+  // the paper objects settle into place over the first half of the answer stop: start, stagger per SETTLE_DELAY, length
+  const SETTLE = { from: sc(0.16), delay: sc(0.06), len: sc(1.28) };
+  // when each object is lifted toward the camera: [from, to, height px], a little wider than its stop
+  const SPOT_PAD = sc(0.16);
+  const spotOf = (first, last, height) => [STOP[first][0] - SPOT_PAD, STOP[last][1] + SPOT_PAD, height];
+  const SPOT = { answer: spotOf('answer', 'answer', 80), note: spotOf('answer', 'answer', 58), match: spotOf('match', 'match', 80), ilk: spotOf('ilk', 'ilk', 70), plan: spotOf('plan', 'kabul', 46) };
+  // the note slides out from under the answer while it is lifted
+  const NOTE_OUT = [STOP.answer[0] + sc(0.08), STOP.toMatch[1] - sc(0.08)];
+  const LIKE_AT = STOP.answer[0] + sc(0.3); // the heart fills a third of a screen into the answer
+  const STEP_AT = ['toAnswer', 'toMatch', 'toIlk', 'toPlan'].map(middle);
+  const HERO_FADE = sc(0.32); // the first screen's words fade once the hero stop is over
+  const PILL_AT = STOP.hero[1] + HERO_FADE / 2; // the header button takes over from the first button mid-fade
+  // the plan card turns over in time, not with the scroll: crossing into the flip stop plays it whole
+  const FLIP_AT = STOP.flip[0];
+  const FLIP_MS = 700;
   // dusk: the table tilts back (deg), shrinks (share of zoom), sinks (share of the screen) and goes dark, in step with
   // the room (isik.js): it dims over darkTo of the dusk and fades between fadeFrom and fadeTo, so it never stands
   // bright on a room that is already night
@@ -63,7 +90,7 @@
   // portrait tablets get the phone camera: sized by the width, the table would leave a third of the screen empty there
   const NARROW_W = 720;
   const NARROW_ASPECT = 0.85;
-  const BAR_FROM = 0.04; // the progress line shows once the scene has started, not across the first screen's table
+  const BAR_FROM = STOP.hero[1]; // the progress line shows once the scene has started, not across the first screen's table
 
   /* ---------- small maths ---------- */
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -137,16 +164,30 @@
   if (ORDER.some((name) => !objs[name])) return;
   const answerEl = objs.answer;
   const sizes = {};
-  const view = { vw: 0, vh: 0, narrow: false, runTop: 0, runSpan: 1, keys: [] };
-  const live = { t: 0, target: 0, mx: 0, my: 0, tmx: 0, tmy: 0, liked: false, flipping: false, dusk: 0, step: -1, pill: false, heroGone: false, heroFading: false, last: 0, crowded: false, bar: false };
+  const view = { vw: 0, vh: 0, vis: 0, narrow: false, runTop: 0, runSpan: 1, keys: [] };
+  const live = { t: 0, target: 0, flip: 0, flipTo: 0, mx: 0, my: 0, tmx: 0, tmy: 0, liked: false, flipping: false, dusk: 0, step: -1, pill: false, heroGone: false, heroFading: false, last: 0, crowded: false, bar: false };
   let enabled = false;
   let built = false;
+  let probe = null;
   let introStart = 0;
   let raf = 0;
+
+  // the stage is the large viewport; a phone's toolbar may cover its foot. A hidden 100svh box tells how much is
+  // always visible (it does not change while the toolbar slides)
+  const visibleHeight = () => {
+    if (!probe) {
+      probe = document.createElement('div');
+      probe.className = 'm-probe';
+      probe.setAttribute('aria-hidden', 'true');
+      document.body.append(probe);
+    }
+    return Math.min(view.vh, probe.offsetHeight || view.vh);
+  };
 
   const measure = () => {
     view.vw = stage.clientWidth || innerWidth;
     view.vh = stage.clientHeight || innerHeight;
+    view.vis = visibleHeight();
     view.narrow = view.vw < NARROW_W || view.vw / view.vh < NARROW_ASPECT;
     const rect = run.getBoundingClientRect();
     view.runTop = rect.top + scrollY;
@@ -165,7 +206,7 @@
 
   /* camera: tilt and turn of the table, the point it centres on, zoom, and a screen offset */
   const cameraKeys = () => {
-    const { vw, vh, narrow } = view;
+    const { vw, vh, vis, narrow } = view;
     const head = narrow ? 64 : 84;
     const overview = Math.min((vw * 0.92) / 1150, ((vh - head) * 0.86) / 760);
     const fit = (name, k = 1) => {
@@ -173,33 +214,35 @@
       const z = narrow ? Math.min((vw * 0.8) / w, (vh * 0.44) / h) : Math.min((vw * 0.3) / w, (vh * 0.4) / h);
       return clamp(z * k, 0.5, narrow ? 1.1 : 1.25);
     };
-    // first screen: the table enters from the side, with the plan card (and its button) whole on screen
+    // first screen: the table enters from the side, with the plan card (and its button) whole on screen. On a phone it
+    // is placed in the visible part (vis): as on a screen vis tall, moved up by half the part a toolbar may cover
     const hero = narrow
-      ? { tilt: 64, spin: -13, f: [50, 10], zoom: 0.56 * clamp(vw / 390, 0.82, 1.2), ox: 0, oy: Math.max(vh * (vw / vh > 0.6 ? 0.2 : 0.3), view.heroBottom - vh * 0.5 + 130) }
+      ? { tilt: 64, spin: -13, f: [50, 10], zoom: 0.56 * clamp(vw / 390, 0.82, 1.2), ox: 0,
+        oy: Math.max(vis * (vw / vis > 0.6 ? 0.2 : 0.3), view.heroBottom - vis * 0.5 + 130) - (vh - vis) / 2 }
       : { tilt: 62, spin: -14, f: [-40, 0], zoom: overview * 0.96, ox: vw * 0.17, oy: vh * 0.17 };
     const end = narrow
       ? { tilt: 7, spin: 0, f: 'plan', zoom: fit('plan', 0.92), ox: 0, oy: -vh * 0.03 }
       : { tilt: 7, spin: 0, f: [0, 0], zoom: overview * 1.04, ox: 0, oy: vh * 0.02 };
     const dy = narrow ? -vh * 0.04 : 0;
+    // the camera holds on each stop (only a slight tilt and zoom inside it) and moves between stops
     return [
       { t: 0, ...hero },
-      { t: 0.15, tilt: 40, spin: -6, f: 'answer', zoom: fit('answer'), ox: 0, oy: dy },
-      { t: 0.31, tilt: 34, spin: -4, f: 'answer', zoom: fit('answer', 1.05), ox: 0, oy: dy },
-      { t: 0.39, tilt: 30, spin: -2, f: 'match', zoom: fit('match', 0.9), ox: 0, oy: dy },
-      { t: 0.48, tilt: 28, spin: -1, f: 'match', zoom: fit('match', 0.95), ox: 0, oy: dy },
-      { t: 0.56, tilt: 24, spin: 2, f: 'ilk', zoom: fit('ilk', 0.95), ox: 0, oy: dy },
-      { t: 0.62, tilt: 22, spin: 1.5, f: 'ilk', zoom: fit('ilk'), ox: 0, oy: dy },
-      { t: 0.7, tilt: 15, spin: 0, f: 'plan', zoom: fit('plan', 0.92), ox: 0, oy: dy },
-      { t: 0.88, tilt: 11, spin: 0, f: 'plan', zoom: fit('plan', 0.92), ox: 0, oy: dy },
+      { t: STOP.answer[0], tilt: 40, spin: -6, f: 'answer', zoom: fit('answer'), ox: 0, oy: dy },
+      { t: STOP.answer[1], tilt: 34, spin: -4, f: 'answer', zoom: fit('answer', 1.05), ox: 0, oy: dy },
+      { t: STOP.match[0], tilt: 30, spin: -2, f: 'match', zoom: fit('match', 0.9), ox: 0, oy: dy },
+      { t: STOP.match[1], tilt: 28, spin: -1, f: 'match', zoom: fit('match', 0.95), ox: 0, oy: dy },
+      { t: STOP.ilk[0], tilt: 24, spin: 2, f: 'ilk', zoom: fit('ilk', 0.95), ox: 0, oy: dy },
+      { t: STOP.ilk[1], tilt: 22, spin: 1.5, f: 'ilk', zoom: fit('ilk'), ox: 0, oy: dy },
+      { t: STOP.plan[0], tilt: 15, spin: 0, f: 'plan', zoom: fit('plan', 0.92), ox: 0, oy: dy },
+      { t: STOP.kabul[1], tilt: 11, spin: 0, f: 'plan', zoom: fit('plan', 0.92), ox: 0, oy: dy },
       { t: 1, ...end },
     ];
   };
 
   /* ---------- one frame ---------- */
-  const objectState = (name, t, intro) => {
+  const objectState = (name, t, intro, turn) => {
     const { s, c } = LAYOUT[name];
-    const delay = SETTLE_DELAY[name] * 0.025;
-    const settle = inOut((t - 0.03 - delay) / 0.34);
+    const settle = inOut((t - SETTLE.from - SETTLE_DELAY[name] * SETTLE.delay) / SETTLE.len);
     let x = lerp(s[0], c[0], settle);
     let y = lerp(s[1], c[1], settle);
     const r = lerp(s[2], c[2], settle);
@@ -207,12 +250,11 @@
     const spot = SPOT[name];
     if (spot) lift += windowed(t, spot[0], spot[1]) * spot[2];
     if (name === 'note') {
-      // the note slides out from under the answer while it is lifted
-      const out = windowed(t, 0.18, 0.4, 0.06);
+      const out = windowed(t, NOTE_OUT[0], NOTE_OUT[1], 0.06);
       x += out * 58;
       y += out * 30;
     }
-    if (name === 'plan') lift += Math.sin(Math.PI * inOut((t - FLIP[0]) / (FLIP[1] - FLIP[0]))) * 110;
+    if (name === 'plan') lift += Math.sin(Math.PI * turn) * 110;
     const drop = 1 - outCubic((intro - SETTLE_DELAY[name] * 0.06) / 0.7);
     lift += drop * 260;
     return { x, y, r, z: c[3] + lift, lift };
@@ -234,12 +276,13 @@
     };
   };
 
-  const paint = (raw, intro) => {
+  const paint = (raw, intro, flipped) => {
     const t = clamp(raw / SHARE);
     const dusk = SHARE < 1 ? clamp((raw - SHARE) / (1 - SHARE)) : 0;
     const dk = inOut(dusk);
+    const turn = inOut(flipped);
     const pos = {};
-    ORDER.forEach((name) => { pos[name] = objectState(name, t, intro); });
+    ORDER.forEach((name) => { pos[name] = objectState(name, t, intro, turn); });
 
     const cam = camera(t, pos);
     const tilt = cam.tilt + (1 - outCubic(intro)) * 14 + live.my + dk * DUSK.tilt;
@@ -261,7 +304,6 @@
       put(sh, 'opacity', String(r2(clamp(0.62 - p.lift / 300, 0.14, 0.62))));
     });
 
-    const turn = inOut((t - FLIP[0]) / (FLIP[1] - FLIP[0]));
     put(flip, 'transform', `rotateY(${r2(-turn * 180)}deg)`);
     // while the card stands on its edge, the vessels go flat so the card's plane cannot cut through their rings
     const flipping = turn > 0.001 && turn < 0.999;
@@ -271,7 +313,7 @@
       objs.cup.toggleAttribute('data-flat', flipping);
     }
 
-    const fade = smooth((t - 0.015) / 0.1);
+    const fade = smooth((t - STOP.hero[1]) / HERO_FADE);
     put(hero, 'opacity', String(r2(1 - fade)));
     put(hero, 'transform', `translate3d(0, ${r2(-fade * 70 + (1 - outCubic(intro * 1.6)) * 14)}px, 0)`);
     const fading = fade > 0.5;
@@ -295,7 +337,7 @@
     put(bar, 'transform', `scaleX(${r2(t)})`);
     const barOn = t > BAR_FROM && !live.crowded;
     if (barWrap && barOn !== live.bar) { live.bar = barOn; barWrap.toggleAttribute('data-on', barOn); }
-    setPill(t > 0.08);
+    setPill(t > PILL_AT);
   };
 
   // a card passing under the step label (on a phone, the next card below the one in focus) hides the label and the
@@ -349,6 +391,7 @@
   };
 
   const readScroll = () => clamp((scrollY - view.runTop) / view.runSpan);
+  const flipTarget = () => (clamp(live.t / SHARE) >= FLIP_AT ? 1 : 0);
 
   const frame = (now) => {
     raf = 0;
@@ -360,9 +403,13 @@
     live.mx += (live.tmx - live.mx) * k * 0.8;
     live.my += (live.tmy - live.my) * k * 0.8;
     if (Math.abs(live.target - live.t) < 0.0002) live.t = live.target;
+    // the card turns at a steady pace toward its side of the flip stop, whatever the scroll does meanwhile
+    live.flipTo = flipTarget();
+    const turnStep = (dt * 1000) / FLIP_MS;
+    live.flip = live.flipTo > live.flip ? Math.min(live.flipTo, live.flip + turnStep) : Math.max(live.flipTo, live.flip - turnStep);
     const intro = clamp((now - introStart) / INTRO_MS);
-    paint(live.t, intro);
-    const moving = live.t !== live.target || Math.abs(live.tmx - live.mx) > 0.01 || Math.abs(live.tmy - live.my) > 0.01 || intro < 1;
+    paint(live.t, intro, live.flip);
+    const moving = live.t !== live.target || live.flip !== live.flipTo || Math.abs(live.tmx - live.mx) > 0.01 || Math.abs(live.tmy - live.my) > 0.01 || intro < 1;
     if (moving) raf = requestAnimationFrame(frame);
     else live.last = 0;
   };
@@ -372,7 +419,15 @@
   const onScroll = () => { live.target = readScroll(); wake(); };
   const onResize = () => { if (!enabled) return; measure(); live.target = readScroll(); wake(); };
   // isik.js asks for this after a jump to the closing (#l-title): no glide through the whole scene
-  const onJump = () => { if (!enabled) return; measure(); live.target = readScroll(); live.t = live.target; wake(); };
+  const onJump = () => {
+    if (!enabled) return;
+    measure();
+    live.target = readScroll();
+    live.t = live.target;
+    live.flipTo = flipTarget();
+    live.flip = live.flipTo;
+    wake();
+  };
   const onPointer = (e) => {
     if (e.pointerType !== 'mouse') return;
     live.tmx = ((e.clientX / view.vw) - 0.5) * 2 * POINTER_DEG.x;
@@ -380,6 +435,12 @@
     wake();
   };
   const onLeave = (e) => { if (e.relatedTarget) return; live.tmx = 0; live.tmy = 0; wake(); };
+  // the first screen's words stay in the page for keyboards and readers once faded; focus in them brings them back
+  const onHeroFocus = () => {
+    if (!enabled || !(live.heroFading || live.heroGone)) return;
+    scrollTo(0, 0);
+    dispatchEvent(new Event('masa-jump'));
+  };
 
   /* ---------- modes ---------- */
   const styled = () => [rig, hero, flip, bar, ...ORDER.map((n) => objs[n]), ...ORDER.map((n) => shadows[n])].filter(Boolean);
@@ -388,10 +449,15 @@
     if (enabled) return;
     enabled = true;
     if (!built) { buildTea(objs.tea); buildCup(objs.cup); built = true; }
+    // the run's length comes from the stop table (masa.css falls back to the same length; isik.js reads the share)
+    root.style.setProperty('--m-run-h', String(Math.round((RUN_SPAN_SCREENS + 1) * 1000) / 1000));
+    run.setAttribute('data-share', String(SHARE));
     root.classList.add('is-3d');
     measure();
     live.target = readScroll();
     live.t = live.target;
+    live.flipTo = flipTarget();
+    live.flip = live.flipTo;
     live.last = 0;
     introStart = performance.now();
     addEventListener('scroll', onScroll, { passive: true });
@@ -399,6 +465,7 @@
     addEventListener('masa-jump', onJump);
     addEventListener('pointermove', onPointer, { passive: true });
     document.addEventListener('mouseout', onLeave, { passive: true });
+    hero.addEventListener('focusin', onHeroFocus);
     wake();
   };
 
@@ -412,6 +479,7 @@
     removeEventListener('masa-jump', onJump);
     removeEventListener('pointermove', onPointer);
     document.removeEventListener('mouseout', onLeave);
+    hero.removeEventListener('focusin', onHeroFocus);
     root.classList.remove('is-3d');
     styled().forEach((el) => { el.style.transform = ''; el.style.opacity = ''; });
     [viewEl, barWrap].forEach((el) => { if (el) { el.style.opacity = ''; el.style.filter = ''; } });

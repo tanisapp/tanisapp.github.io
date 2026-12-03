@@ -84,6 +84,11 @@
 .m-pill[data-on] { opacity: 1; transform: none; visibility: visible; pointer-events: auto; transition-delay: 0s; }
 @media (hover: hover) and (pointer: fine) { .m-pill:hover { background: var(--c-cta-hover); } }
 .m-pill:active { transform: scale(0.97); }
+/* the pill is 40px (36px on a phone) to the eye and at least var(--hit) to the finger */
+.m-pill::before { content: ''; position: absolute; inset: -4px 0; }
+/* once the closing is on screen it has its own button: the header's one steps aside, out of sight and out of the tab order */
+html[data-close] .m-pill { opacity: 0; visibility: hidden; pointer-events: none; transition-delay: 0s, 0s, 200ms, 0s; }
+html[data-close] .m-nav[data-pill] .top-link { transform: none; }
 
 /* ---------- words ---------- */
 .m-title { font: 400 clamp(2.6rem, 1.1rem + 5.2vw, 6rem)/0.98 var(--font-serif); letter-spacing: -0.025em; text-wrap: balance; }
@@ -133,6 +138,7 @@
 .m-reply { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border-radius: var(--r-pill); font: 650 1rem/1 var(--font-sans); }
 .m-reply--no { border: 1.5px solid var(--c-hairline); color: var(--c-ink-2); }
 .m-reply--yes { background: var(--c-cta); color: var(--c-on-cta); }
+@media (prefers-color-scheme: dark) { .m-reply--no { border-color: var(--c-line-strong); } }
 
 /* ---------- calm mode (default): a flat board under the words ---------- */
 .m-run { padding: calc(var(--m-head) + var(--s-4)) var(--m-safe-r) var(--s-12) var(--m-safe-l); }
@@ -146,21 +152,25 @@ html:not(.is-3d) .m-plan-when { font-size: clamp(1.75rem, 1.1rem + 3vw, 2.125rem
 @media (min-width: 760px) {
   .m-table { grid-template-columns: 1fr 1fr; padding: var(--s-10); }
   .m-table .m-plan { grid-column: 2; grid-row: 1 / span 3; }
+  html:not(.is-3d) .m-table .m-plan { align-self: center; }
 }
 .m-flip .m-face { width: 100%; }
 .m-shadow, .m-slab, .m-cloth, .m-table-shadow, .m-vessel, .m-slip, .m-steps, .m-progress { display: none; }
 .m-top { position: fixed; inset: 0 0 auto 0; }
 
 /* ---------- the scene (html.is-3d) ---------- */
-/* 560svh of Masa plus a dusk at the end (data-share="0.8" in the page): 560 / 0.8 + one screen */
-.is-3d .m-run { height: 680vh; height: 680svh; padding: 0; }
-/* the stage is the large viewport: when a phone's toolbar hides on scroll the table still reaches the bottom edge
-   (the run stays in svh: masa.js reads the stage's own height) */
+/* the run's length comes from masa.js (MASA_STOPS + the dusk + one screen, as --m-run-h in screens); 9.6 is the same
+   number as a fallback. In lvh, like the stage, so the scroll length and the stage masa.js measures are one unit */
+.is-3d .m-run { height: 960vh; height: calc(var(--m-run-h, 9.6) * 100lvh); padding: 0; }
+/* the stage is the large viewport: when a phone's toolbar hides on scroll the table still reaches the bottom edge */
 .is-3d .m-stage { position: sticky; top: 0; display: block; max-width: none; height: 100vh; height: 100lvh; overflow: hidden; overflow: clip; }
 .is-3d .m-hero { position: absolute; z-index: 5; left: var(--m-side); top: calc(var(--m-head) + 3vh); width: min(44rem, calc(100% - 2 * var(--gutter)));
   will-change: transform, opacity; }
 .is-3d .m-hero[data-fading] { pointer-events: none; }
-.is-3d .m-hero[data-gone] { visibility: hidden; }
+/* faded, not hidden: the heading and the first button stay in the page for readers (masa.js brings them back on focus) */
+.is-3d .m-hero[data-gone] { opacity: 0; pointer-events: none; }
+/* masa.js reads the always-visible height from this hidden box (a phone's toolbar may cover the stage's foot) */
+.m-probe { position: fixed; left: 0; top: 0; width: 1px; height: 100vh; height: 100svh; visibility: hidden; pointer-events: none; }
 .is-3d .m-view { position: absolute; inset: 0; perspective: 1600px; perspective-origin: 50% 42%; }
 .is-3d .m-rig { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
 .is-3d .m-table { position: absolute; display: block; width: 1100px; height: 700px; left: -550px; top: -350px; padding: 0; border-radius: 0; background: none; transform-style: preserve-3d; }
@@ -171,6 +181,11 @@ html:not(.is-3d) .m-plan-when { font-size: clamp(1.75rem, 1.1rem + 3vw, 2.125rem
   box-shadow: 0 0 68px 68px var(--m-table-shadow); transform: translate3d(18px, 34px, -70px); }
 .is-3d .m-slab { display: block; position: absolute; inset: 0; border-radius: 36px; background: linear-gradient(90deg, var(--m-slab-2), var(--m-slab) 30%, var(--m-slab) 70%, var(--m-slab-2));
   transform: translateZ(var(--d)); }
+/* the slab's four layers under the cloth (the table's shadow is the first child) */
+.m-slab:nth-child(2) { --d: -22px; }
+.m-slab:nth-child(3) { --d: -16px; }
+.m-slab:nth-child(4) { --d: -10px; }
+.m-slab:nth-child(5) { --d: -4px; }
 .is-3d .m-cloth { display: block; position: absolute; inset: 0; border-radius: 36px; transform: translateZ(0);
   background:
     radial-gradient(60% 70% at 22% 18%, var(--m-light) 0%, transparent 70%),

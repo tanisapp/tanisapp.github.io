@@ -9,7 +9,7 @@
   --l-ink: #FBEFE8;
   --l-ink-2: #E6D2CA;
   --l-ink-3: rgb(251 239 232 / 0.42);
-  --l-word: rgb(255 226 216 / 0.1);
+  --l-word: rgb(255 226 216 / 0.5); /* the big words are decoration (aria-hidden), but readable while they hold */
   --l-word-calm: rgb(255 226 216 / 0.22);
   --l-rose: #F7B3BE;
   --l-head-fade: rgb(18 10 13 / 0.72);
@@ -79,7 +79,8 @@ html:not(.is-light) .l-words { margin-bottom: var(--s-10); }
 
 /* the light run starts one screen early, under the last screen of the table, so the two sticky stages hand over
    without a seam: by then the table has faded */
-.is-light .l-run { display: block; justify-items: normal; height: 500vh; height: 500svh; margin-top: -100vh; margin-top: -100lvh; padding: 0;
+/* its length comes from isik.js (LIGHT_STOPS + one screen, as --l-run-h in screens); 7.7 is the same number as a fallback */
+.is-light .l-run { display: block; justify-items: normal; height: 770vh; height: calc(var(--l-run-h, 7.7) * 100lvh); margin-top: -100vh; margin-top: -100lvh; padding: 0;
   background: none; pointer-events: none; }
 /* the large viewport, like the table's stage (see masa.css) */
 .is-light .l-stage { position: sticky; top: 0; width: 100%; height: 100vh; height: 100lvh; overflow: hidden; overflow: clip; }
