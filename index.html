@@ -5,8 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Tanış | İstanbul'da yakında</title>
 <meta name="description" content="Çay da olur, kahve de; önce bir tanışalım. Tanış İstanbul&#x27;da açılmadan önce ilk buluşmanı nasıl ayarladığını soruyor. İki dakikacık sürüyor.">
-<meta name="theme-color" content="#FBF3F4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#1C1114" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="https://tanisapp.com/">
 <meta property="og:title" content="Tanış | İstanbul'da yakında">
 <meta property="og:description" content="Çay da olur, kahve de; önce bir tanışalım. Tanış İstanbul&#x27;da açılmadan önce ilk buluşmanı nasıl ayarladığını soruyor. İki dakikacık sürüyor.">
@@ -19,42 +17,160 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Tanış: Çay da olur, kahve de. Önce bir tanışalım.">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#FBF3F4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1C1114" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/styles.css">
+<link rel="stylesheet" href="/masa.css">
+<link rel="stylesheet" href="/isik.css">
+<script src="/masa.js" defer></script>
+<script src="/isik.js" defer></script>
 </head>
-<body>
-<div class="page">
-  <header class="top">
-    <a class="mark" href="/" aria-label="tanış, ana sayfa">
-      <svg class="mark-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g transform="translate(-1.4 0)"><path d="M10.5 3.5V15.4a4.3 4.3 0 0 0 4.3 4.3H17.6M6.25 8.75h10.5"/><path d="M19 20.6C15.6 18.5 15.0 15.0 16.9 14.0C18.0 13.4 18.8 14.2 19 15.0C19.2 14.2 20.0 13.4 21.1 14.0C23.0 15.0 22.4 18.5 19 20.6Z"/></g></svg>
-      <span>tanış</span>
-    </a>
-    <a class="top-link" href="/hakkinda/">Hakkında</a>
-  </header>
+<body class="masa-body">
+<!-- Ana sayfa "Masa ve Işık" (3 Aralık 2026): kaydırdıkça masa döner, plan kartı çevrilir; sonra masa kararır, iki ışık (gül "sen", bordo "o") ortada buluşur.
+     Kod yoksa, hareket azaltma açıksa: düz masa tahtası ve sakin bir kapanış. -->
+<canvas class="l-canvas" data-canvas aria-hidden="true"></canvas>
+<div class="l-sky" data-sky aria-hidden="true"><i class="l-glow l-glow--sen"></i><i class="l-glow l-glow--o"></i><i class="l-glow l-glow--one"></i></div>
+<header class="top m-top" data-top>
+  <a class="mark" href="/" aria-label="tanış, ana sayfa">
+    <svg class="mark-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><g transform="translate(-1.4 0)"><path d="M10.5 3.5V15.4a4.3 4.3 0 0 0 4.3 4.3H17.6M6.25 8.75h10.5"/><path d="M19 20.6C15.6 18.5 15.0 15.0 16.9 14.0C18.0 13.4 18.8 14.2 19 15.0C19.2 14.2 20.0 13.4 21.1 14.0C23.0 15.0 22.4 18.5 19 20.6Z"/></g></svg>
+    <span>tanış</span>
+  </a>
+  <nav class="m-nav" aria-label="Sayfa">
+    <a class="top-link" href="/hakkinda/">Neden Tanış</a>
+    <a class="m-pill" href="https://docs.google.com/forms/d/e/1FAIpQLSdZQ_UtPKjdAIfDOfonUk4HaJ9SG9FEm6REjTAUsVyb9QOo_Q/viewform" rel="noopener" data-pill tabindex="-1" aria-hidden="true">Tanışalım</a>
+  </nav>
+</header>
 
-  <main class="hero">
-    <figure class="plan" aria-label="Uygulamadan bir örnek: Önce bir çay?, Pazar · 17:00, İkinize de yakın bir çay bahçesi.">
-      <p class="plan-label">Önce bir çay?</p>
-      <p class="plan-when">Pazar · 17:00</p>
-      <p class="plan-where">İkinize de yakın bir çay bahçesi</p>
-      <span class="plan-go" aria-hidden="true">Olur</span>
-    </figure>
+<main>
+  <section class="m-run" data-run data-share="0.8" aria-labelledby="m-title">
+    <div class="m-stage" data-stage>
 
-    <h1 class="headline"><span>Çay da olur, kahve de.</span> <span class="soft">Önce bir tanışalım.</span></h1>
-    <p class="lede">Tanış, İstanbul'da açılacak bir tanışma uygulaması. Bir cevaba yazarsın, sohbet açılır; buluşmayı da oradan önerirsin.</p>
+      <div class="m-hero" data-hero>
+        <h1 class="m-title" id="m-title"><span>Çay da olur, kahve de.</span> <span class="soft">Önce bir tanışalım.</span></h1>
+        <p class="m-lede">İstanbul için yeni bir tanışma uygulaması. Yakında.</p>
+        <div class="m-cta">
+          <a class="btn btn-primary m-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSdZQ_UtPKjdAIfDOfonUk4HaJ9SG9FEm6REjTAUsVyb9QOo_Q/viewform" rel="noopener">Tanışalım</a>
+          <p class="m-note">İlk buluşma anketi · iki dakika</p>
+        </div>
+      </div>
 
-    <div class="cta">
-      <a class="btn btn-primary" href="https://docs.google.com/forms/d/e/1FAIpQLSdZQ_UtPKjdAIfDOfonUk4HaJ9SG9FEm6REjTAUsVyb9QOo_Q/viewform" rel="noopener">Tanışalım</a>
-      <p class="cta-note">İlk buluşma anketi · iki dakikacık</p>
+      <div class="m-view" data-view>
+        <div class="m-rig" data-rig>
+          <div class="m-table" data-table>
+            <div class="m-table-shadow" aria-hidden="true"></div>
+            <div class="m-slab" style="--d:-22px" aria-hidden="true"></div>
+            <div class="m-slab" style="--d:-16px" aria-hidden="true"></div>
+            <div class="m-slab" style="--d:-10px" aria-hidden="true"></div>
+            <div class="m-slab" style="--d:-4px" aria-hidden="true"></div>
+            <div class="m-cloth" aria-hidden="true"></div>
+
+            <div class="m-shadow" data-shadow="note" aria-hidden="true"></div>
+            <div class="m-shadow" data-shadow="answer" aria-hidden="true"></div>
+            <div class="m-shadow" data-shadow="match" aria-hidden="true"></div>
+            <div class="m-shadow" data-shadow="ilk" aria-hidden="true"></div>
+            <div class="m-shadow" data-shadow="plan" aria-hidden="true"></div>
+            <div class="m-shadow m-shadow--round" data-shadow="tea" aria-hidden="true"></div>
+            <div class="m-shadow m-shadow--round" data-shadow="cup" aria-hidden="true"></div>
+
+            <!-- a slip tucked under the answer: the note that goes with a like. Scribbles, no words. -->
+            <div class="m-obj m-paper m-slip" data-obj="note" aria-hidden="true">
+              <svg viewBox="0 0 140 70" width="140" height="70" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" focusable="false">
+                <path d="M10 22c8-6 14 4 22-2s12-5 20 0 13-4 22-1 14 3 20-1 12 2 18 0"/>
+                <path d="M10 44c9-5 15 3 23-1s13-4 21 1 12-3 19-1"/>
+              </svg>
+            </div>
+
+            <article class="m-obj m-paper m-answer" data-obj="answer">
+              <p class="m-kicker">Beni en iyi anlatan cümle</p>
+              <p class="m-answer-text">Önce bir tanışalım.</p>
+              <span class="m-heart" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" focusable="false"><path d="M12 20.5C6.2 16.9 3 13.4 3 9.6 3 7 5 5 7.4 5c1.9 0 3.6 1.1 4.6 2.8C13 6.1 14.7 5 16.6 5 19 5 21 7 21 9.6c0 3.8-3.2 7.3-9 10.9Z"/></svg>
+              </span>
+            </article>
+
+            <article class="m-obj m-paper m-match" data-obj="match">
+              <span class="m-match-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" focusable="false"><path d="M12 20.5C6.2 16.9 3 13.4 3 9.6 3 7 5 5 7.4 5c1.9 0 3.6 1.1 4.6 2.8C13 6.1 14.7 5 16.6 5 19 5 21 7 21 9.6c0 3.8-3.2 7.3-9 10.9Z"/></svg>
+              </span>
+              <p class="m-match-text">Tanış da seni beğendi</p>
+            </article>
+
+            <article class="m-obj m-paper m-ilk" data-obj="ilk">
+              <p class="m-kicker">İlk buluşmada</p>
+              <p class="m-ilk-text">Gün ve saat senden, mekân önerisi benden.</p>
+            </article>
+
+            <div class="m-obj m-plan" data-obj="plan">
+              <div class="m-flip" data-flip>
+                <article class="m-face m-face--front m-paper" aria-hidden="true">
+                  <p class="m-plan-label">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    <span>Buluşma önerin</span>
+                  </p>
+                  <p class="m-plan-when">Pazar ·&nbsp;akşamüstü</p>
+                  <p class="m-plan-line">Yer: ikinize uygun bir bölgeden</p>
+                  <p class="m-plan-line">Hesap: herkes kendi</p>
+                  <span class="m-plan-send" aria-hidden="true">Öneriyi gönder</span>
+                </article>
+                <article class="m-face m-face--back m-paper">
+                  <p class="m-plan-label">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                    <span>Buluşma önerin</span>
+                    <span class="m-stamp">Kabul edildi</span>
+                  </p>
+                  <p class="m-plan-when">Pazar ·&nbsp;akşamüstü</p>
+                  <p class="m-plan-line">Yer: ikinize uygun bir bölgeden</p>
+                  <p class="m-plan-line">Hesap: herkes kendi</p>
+                  <p class="m-replies" aria-hidden="true"><span class="m-reply m-reply--no">Şimdi değil</span> <span class="m-reply m-reply--yes"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>Olur</span></p>
+                </article>
+              </div>
+            </div>
+
+            <!-- ince belli çay bardağı and a coffee cup: rings stacked in depth, built by the script -->
+            <div class="m-obj m-vessel m-tea" data-obj="tea" aria-hidden="true"><div class="m-saucer"></div></div>
+            <div class="m-obj m-vessel m-cup" data-obj="cup" aria-hidden="true"><div class="m-saucer"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <ol class="m-steps" data-steps aria-hidden="true">
+        <li data-step="0"><span class="m-step-n">01</span><span class="m-step-of">/ 04</span></li>
+        <li data-step="1"><span class="m-step-n">02</span><span class="m-step-of">/ 04</span></li>
+        <li data-step="2"><span class="m-step-n">03</span><span class="m-step-of">/ 04</span></li>
+        <li data-step="3"><span class="m-step-n">04</span><span class="m-step-of">/ 04</span></li>
+      </ol>
+      <div class="m-progress" aria-hidden="true"><span data-progress></span></div>
     </div>
-  </main>
+  </section>
 
-  <footer class="foot">
-    <a href="/hakkinda/">Tanış hakkında</a>
-    <a href="/hakkinda/#bu-site">Gizlilik</a>
-    <a href="mailto:tanisapp.iletisim@gmail.com">İletişim</a>
-    <span>© 2026 Tanış</span>
-  </footer>
-</div>
+  <!-- iki ışık: sen ve o, ortada buluşur; kapanış buluşan ışığın önünde -->
+  <section class="l-run" data-light aria-labelledby="l-title">
+    <div class="l-stage">
+      <p class="l-words" aria-hidden="true"><span class="l-word" data-word="sen">sen</span> <span class="l-word" data-word="o">o</span> <span class="l-word" data-word="ortasi">ortası</span> <span class="l-word" data-word="olur">olur</span></p>
+      <ol class="l-ticker" aria-hidden="true">
+        <li data-tick>sen</li>
+        <li data-tick>o</li>
+        <li data-tick>ortası</li>
+        <li data-tick>olur</li>
+      </ol>
+      <div class="l-close" data-close>
+        <h2 class="l-title" id="l-title">Önce bir tanışalım.</h2>
+        <p class="m-lede">İstanbul için yeni bir tanışma uygulaması. Yakında.</p>
+        <div class="m-cta">
+          <a class="btn btn-primary m-btn" href="https://docs.google.com/forms/d/e/1FAIpQLSdZQ_UtPKjdAIfDOfonUk4HaJ9SG9FEm6REjTAUsVyb9QOo_Q/viewform" rel="noopener">Tanışalım</a>
+          <p class="m-note">İlk buluşma anketi · iki dakika</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot l-foot">
+  <a href="/hakkinda/">Neden Tanış</a>
+  <a href="/gizlilik/">Gizlilik</a>
+  <a href="mailto:tanisapp.iletisim@gmail.com">İletişim</a>
+  <span>© 2026 Tanış</span>
+</footer>
 </body>
 </html>

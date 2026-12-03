@@ -1,0 +1,256 @@
+/* Önizleme "Masa ve Işık" (3 Dec 2026), the table half, copied from Masa: paper objects on a table, seen in perspective. Brand tokens come from /styles.css;
+   the few colours of the still life (cloth, paper, tea, ceramic) are local tokens below, with a night value each.
+   Two modes: the default is a calm, flat board (no script, reduced motion); html.is-3d is the scroll-driven scene.
+   Motion only on transform and opacity; the script writes transforms in requestAnimationFrame. */
+
+.masa-body {
+  --m-cloth: #F0D3DA;
+  --m-cloth-2: #E7C2CC;
+  --m-weave: rgb(139 30 63 / 0.03);
+  --m-light: rgb(255 251 249 / 0.75);
+  --m-slab: #D8A9B5;
+  --m-slab-2: #C48F9D;
+  --m-paper: #FFFFFF;
+  --m-paper-2: #FFF8F6;
+  --m-paper-line: rgb(43 21 27 / 0.08);
+  --m-shadow: rgb(84 22 44 / 0.34);
+  --m-table-shadow: rgb(84 22 44 / 0.28);
+  --m-sheen: rgb(255 255 255 / 0.42);
+  --m-match: #F8E2E7;
+  --m-ceramic: #FFFDFB;
+  --m-ceramic-2: #EFE2E1;
+  --m-ceramic-rim: #E2CDCE;
+  --m-glass: rgb(255 255 255 / 0.7);
+  --m-glass-edge: rgb(120 60 60 / 0.22);
+  --m-tea: rgb(158 44 16 / 0.2);
+  --m-tea-top: #9A3214;
+  --m-coffee: #4B2B1D;
+  --m-crema: #A9714A;
+  --m-head: 84px;
+  --m-label: rgb(251 243 244 / 0.94);
+  --m-bg-60: rgb(251 243 244 / 0.6); /* the page colour at 60%, for the header's fade (no color-mix: iOS 15) */
+  --m-safe-l: max(var(--gutter), env(safe-area-inset-left));
+  --m-safe-r: max(var(--gutter), env(safe-area-inset-right));
+  --m-side: max(var(--gutter), 6vw, env(safe-area-inset-left));
+  background: var(--c-bg);
+}
+@media (prefers-color-scheme: dark) {
+  .masa-body {
+    --m-cloth: #2E1A21;
+    --m-cloth-2: #22131A;
+    --m-weave: rgb(247 179 190 / 0.035);
+    --m-light: rgb(247 179 190 / 0.1);
+    --m-slab: #140A0E;
+    --m-slab-2: #0E0609;
+    --m-paper: #3B262D;
+    --m-paper-2: #34212A;
+    --m-paper-line: rgb(255 241 230 / 0.1);
+    --m-shadow: rgb(4 1 2 / 0.72);
+    --m-table-shadow: rgb(4 1 2 / 0.8);
+    --m-sheen: rgb(255 241 230 / 0.08);
+    --m-match: #4A2232;
+    --m-ceramic: #E9DCCD;
+    --m-ceramic-2: #C9B8A8;
+    --m-ceramic-rim: #B5A090;
+    --m-glass: rgb(243 230 216 / 0.5);
+    --m-glass-edge: rgb(243 230 216 / 0.2);
+    --m-tea: rgb(196 70 30 / 0.22);
+    --m-tea-top: #8A2C12;
+    --m-label: rgb(28 17 20 / 0.92);
+    --m-bg-60: rgb(28 17 20 / 0.6);
+  }
+}
+.masa-body ::selection { background: var(--c-pool-rose); color: var(--c-ink); }
+.masa-body a { -webkit-tap-highlight-color: transparent; }
+/* a touch leaves :hover on; there the button keeps its own colour (the press still shows) */
+@media (hover: none) { .masa-body .btn-primary:hover:not(:active) { background: var(--c-cta); } }
+.masa-body :focus-visible { outline: 2px solid var(--c-cta); outline-offset: 3px; }
+@media (prefers-color-scheme: dark) { .masa-body :focus-visible { outline-color: var(--c-rose); } }
+
+/* ---------- header ---------- */
+.m-top { z-index: 20; padding-left: var(--m-safe-l); padding-right: var(--m-safe-r); }
+.m-top::before { content: ''; position: absolute; inset: 0 0 -24px; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, var(--c-bg) 0%, var(--c-bg) 62%, var(--m-bg-60) 80%, transparent 100%); }
+/* the pill sits at the right edge out of the flow, so "Neden Tanış" keeps to the edge while it is hidden;
+   when it shows, the link slides over by its width (masa.js sets --pill-w) */
+.m-nav { --nav-gap: var(--s-4); position: relative; display: flex; align-items: center; gap: var(--nav-gap); }
+.m-nav .top-link { transition: transform 200ms var(--ease-out), color 150ms var(--ease-out); }
+.m-nav[data-pill] .top-link { transform: translateX(calc(-1 * (var(--pill-w, 0px) + var(--nav-gap)))); }
+.m-pill { position: absolute; right: 0; top: 0; bottom: 0; margin: auto 0; height: 40px; white-space: nowrap;
+  display: inline-flex; align-items: center; padding: 0 var(--s-4); border-radius: var(--r-pill); background: var(--c-cta); color: var(--c-on-cta);
+  font: 650 0.9375rem/1 var(--font-sans); text-decoration: none; box-shadow: var(--sh-btn);
+  opacity: 0; transform: translateY(-6px); visibility: hidden; pointer-events: none;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), visibility 0s linear 200ms, background-color 150ms var(--ease-out); }
+.m-pill[data-on] { opacity: 1; transform: none; visibility: visible; pointer-events: auto; transition-delay: 0s; }
+@media (hover: hover) and (pointer: fine) { .m-pill:hover { background: var(--c-cta-hover); } }
+.m-pill:active { transform: scale(0.97); }
+
+/* ---------- words ---------- */
+.m-title { font: 400 clamp(2.6rem, 1.1rem + 5.2vw, 6rem)/0.98 var(--font-serif); letter-spacing: -0.025em; text-wrap: balance; }
+.m-title span { display: block; }
+.m-title .soft { font-style: italic; color: var(--c-rose); }
+.m-lede { margin-top: var(--s-5); max-width: 34ch; font: var(--t-lede); color: var(--c-ink-2); text-wrap: pretty; }
+/* the button's own width; the note under it is centred on the button */
+.m-cta { display: grid; gap: var(--s-2); justify-items: stretch; width: fit-content; margin-top: var(--s-6); }
+.m-btn { min-width: 220px; cursor: pointer; transition: transform 150ms var(--ease-out), background-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out); }
+.m-btn:active { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) { .m-btn:hover { box-shadow: 0 14px 28px -14px rgb(139 30 63 / 0.75); } }
+.m-note { font: var(--t-caption); color: var(--c-ink-2); text-align: center; }
+
+/* ---------- the paper objects (shared by both modes) ---------- */
+.m-paper { position: relative; border: 1px solid var(--m-paper-line); border-radius: 14px; color: var(--c-ink);
+  background: linear-gradient(165deg, var(--m-paper) 0%, var(--m-paper-2) 100%); }
+.m-kicker { font: 600 0.8125rem/1.3 var(--font-sans); color: var(--c-ink-2); }
+
+.m-answer { width: 300px; padding: 22px 22px 64px; }
+.m-answer-text { margin-top: 10px; font: 400 2rem/1.08 var(--font-serif); letter-spacing: -0.01em; }
+.m-heart { position: absolute; right: 16px; bottom: 16px; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%;
+  border: 1.5px solid var(--c-rose); color: var(--c-rose); background: transparent;
+  transition: background-color 300ms var(--ease-out), color 300ms var(--ease-out), border-color 300ms var(--ease-out), transform 300ms var(--ease-out); }
+.m-answer[data-liked] .m-heart { background: var(--c-cta); border-color: var(--c-cta); color: var(--c-on-cta); transform: scale(1.08); }
+.m-answer[data-liked] .m-heart svg path { fill: currentColor; }
+
+.m-slip { width: 160px; padding: 10px 12px; color: var(--c-rose); border-radius: 6px; }
+.m-slip svg { display: block; width: 100%; height: auto; opacity: 0.8; }
+
+.m-match { width: 260px; display: flex; align-items: center; gap: 12px; padding: 16px 18px; background: var(--m-match); }
+.m-match-mark { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--c-cta); color: var(--c-on-cta); }
+.m-match-text { font: italic 400 1.375rem/1.15 var(--font-serif); }
+
+.m-ilk { width: 270px; padding: 20px 22px 22px; }
+.m-ilk-text { margin-top: 8px; font: 400 1.5rem/1.15 var(--font-serif); text-wrap: balance; }
+
+.m-plan { width: 330px; }
+.m-flip { position: relative; display: grid; gap: var(--s-4); }
+.m-face { display: grid; gap: 6px; padding: 20px; border-radius: 16px; }
+.m-plan-label { display: flex; align-items: center; gap: var(--s-2); font: 600 0.8125rem/1.3 var(--font-sans); color: var(--c-ink-2); min-height: 26px; }
+.m-stamp { margin-left: auto; padding: 4px 10px; border-radius: var(--r-pill); background: var(--c-cta); color: var(--c-on-cta); font: 600 0.8125rem/1.2 var(--font-sans); }
+.m-plan-when { margin-top: 6px; font: 400 2.125rem/1.12 var(--font-serif); letter-spacing: -0.01em; }
+.m-plan-line { font: var(--t-body); color: var(--c-ink-2); }
+.m-plan-send { display: flex; align-items: center; justify-content: center; min-height: 48px; margin-top: 14px; border-radius: var(--r-pill);
+  background: var(--c-cta); color: var(--c-on-cta); font: 650 1rem/1 var(--font-sans); }
+.m-replies { display: flex; gap: var(--s-2); margin-top: 14px; }
+.m-reply { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; border-radius: var(--r-pill); font: 650 1rem/1 var(--font-sans); }
+.m-reply--no { border: 1.5px solid var(--c-hairline); color: var(--c-ink-2); }
+.m-reply--yes { background: var(--c-cta); color: var(--c-on-cta); }
+
+/* ---------- calm mode (default): a flat board under the words ---------- */
+.m-run { padding: calc(var(--m-head) + var(--s-4)) var(--m-safe-r) var(--s-12) var(--m-safe-l); }
+/* the plan card shows its outcome only: the front face is the same card before it was accepted */
+html:not(.is-3d) .m-face--front { display: none; }
+html:not(.is-3d) .m-plan-when { font-size: clamp(1.75rem, 1.1rem + 3vw, 2.125rem); }
+.m-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s-12); max-width: 1120px; margin: 0 auto; }
+.m-table { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); align-items: start; justify-items: center; gap: var(--s-6);
+  padding: var(--s-6); border-radius: 28px; background: var(--m-cloth); }
+.m-table .m-obj { max-width: 100%; }
+@media (min-width: 760px) {
+  .m-table { grid-template-columns: 1fr 1fr; padding: var(--s-10); }
+  .m-table .m-plan { grid-column: 2; grid-row: 1 / span 3; }
+}
+.m-flip .m-face { width: 100%; }
+.m-shadow, .m-slab, .m-cloth, .m-table-shadow, .m-vessel, .m-slip, .m-steps, .m-progress { display: none; }
+.m-top { position: fixed; inset: 0 0 auto 0; }
+
+/* ---------- the scene (html.is-3d) ---------- */
+/* 560svh of Masa plus a dusk at the end (data-share="0.8" in the page): 560 / 0.8 + one screen */
+.is-3d .m-run { height: 680vh; height: 680svh; padding: 0; }
+/* the stage is the large viewport: when a phone's toolbar hides on scroll the table still reaches the bottom edge
+   (the run stays in svh: masa.js reads the stage's own height) */
+.is-3d .m-stage { position: sticky; top: 0; display: block; max-width: none; height: 100vh; height: 100lvh; overflow: hidden; overflow: clip; }
+.is-3d .m-hero { position: absolute; z-index: 5; left: var(--m-side); top: calc(var(--m-head) + 3vh); width: min(44rem, calc(100% - 2 * var(--gutter)));
+  will-change: transform, opacity; }
+.is-3d .m-hero[data-fading] { pointer-events: none; }
+.is-3d .m-hero[data-gone] { visibility: hidden; }
+.is-3d .m-view { position: absolute; inset: 0; perspective: 1600px; perspective-origin: 50% 42%; }
+.is-3d .m-rig { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d; will-change: transform; }
+.is-3d .m-table { position: absolute; display: block; width: 1100px; height: 700px; left: -550px; top: -350px; padding: 0; border-radius: 0; background: none; transform-style: preserve-3d; }
+
+/* soft shadows are painted once as box-shadow, not blurred by a filter on every frame: a smaller box plus a spread
+   of two standard deviations gives the same soft edge as the blurred box (blur radius = 2 x deviation) */
+.is-3d .m-table-shadow { display: block; position: absolute; inset: 98px 88px; background: var(--m-table-shadow);
+  box-shadow: 0 0 68px 68px var(--m-table-shadow); transform: translate3d(18px, 34px, -70px); }
+.is-3d .m-slab { display: block; position: absolute; inset: 0; border-radius: 36px; background: linear-gradient(90deg, var(--m-slab-2), var(--m-slab) 30%, var(--m-slab) 70%, var(--m-slab-2));
+  transform: translateZ(var(--d)); }
+.is-3d .m-cloth { display: block; position: absolute; inset: 0; border-radius: 36px; transform: translateZ(0);
+  background:
+    radial-gradient(60% 70% at 22% 18%, var(--m-light) 0%, transparent 70%),
+    repeating-linear-gradient(0deg, var(--m-weave) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, var(--m-weave) 0 1px, transparent 1px 3px),
+    linear-gradient(160deg, var(--m-cloth) 30%, var(--m-cloth-2) 100%);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.25), inset 0 -30px 60px -30px var(--m-table-shadow); }
+
+.is-3d .m-obj { position: absolute; left: 0; top: 0; max-width: none; transform-style: preserve-3d; will-change: transform; }
+.is-3d .m-slip { display: block; }
+.is-3d .m-paper { box-shadow: 0 1px 0 rgb(255 255 255 / 0.5) inset, 0 1px 1px rgb(43 21 27 / 0.08); }
+.is-3d .m-paper::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(115deg, var(--m-sheen) 0%, transparent 38%); opacity: 0.9; }
+
+.is-3d .m-shadow { display: block; position: absolute; left: 0; top: 0; }
+.is-3d .m-shadow::before { content: ''; position: absolute; inset: 18px; background: var(--m-shadow); box-shadow: 0 0 18px 18px var(--m-shadow); }
+.is-3d .m-shadow--round::before { inset: 24px; border-radius: 50%; box-shadow: 0 0 24px 24px var(--m-shadow); }
+
+/* plan card: two faces back to back */
+.is-3d .m-flip { display: block; transform-style: preserve-3d; will-change: transform; }
+.is-3d .m-face { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.is-3d .m-face--back { position: absolute; inset: 0; transform: rotateY(180deg); }
+
+/* vessels: a saucer on the cloth, rings stacked in depth above it */
+.is-3d .m-vessel { display: block; width: 150px; height: 150px; }
+.is-3d .m-tea { width: 132px; height: 132px; }
+.is-3d .m-vessel[data-flat] { transform-style: flat; }
+.m-saucer, .m-ring { position: absolute; left: 50%; top: 50%; border-radius: 50%; }
+.m-saucer { width: 100%; height: 100%; left: 0; top: 0;
+  background: radial-gradient(circle at 50% 50%, var(--m-ceramic-2) 0 34%, var(--m-ceramic) 36% 62%, var(--m-ceramic-2) 64%, var(--m-ceramic) 70% 100%);
+  box-shadow: inset 0 0 0 1px var(--m-ceramic-rim), inset 0 0 0 5px var(--m-ceramic), inset 0 0 0 6px var(--c-rose); }
+.m-tea .m-saucer { box-shadow: inset 0 0 0 1px var(--m-ceramic-rim), inset 0 0 0 4px var(--m-ceramic), inset 0 0 0 5.5px var(--c-rose); }
+.m-ring { transform: translate(-50%, -50%) translateZ(var(--z)); }
+/* the wall rings have soft edges and no border, so the stack reads as one wall, not as contour lines; only the lip,
+   the tea's surface and the foot keep a drawn edge */
+.m-ring--glass { background: radial-gradient(closest-side, transparent 62%, var(--m-glass-edge) 100%); opacity: 0.5; }
+.m-ring--tea { background: radial-gradient(closest-side, var(--m-tea) 56%, var(--m-glass-edge) 100%); }
+.m-ring--teatop { background: radial-gradient(circle at 38% 35%, #C2542A 0%, var(--m-tea-top) 60%); border: 1px solid var(--m-glass); }
+.m-ring--rim { border: 1.5px solid var(--m-glass); background: transparent; box-shadow: 0 0 0 1px var(--m-glass-edge); }
+.m-ring--base { background: var(--m-glass); border: 1px solid var(--m-glass-edge); opacity: 0.6; }
+.m-ring--cer { background: linear-gradient(110deg, var(--m-ceramic) 30%, var(--m-ceramic-2) 100%); }
+.m-ring--coffee { background: radial-gradient(circle at 42% 40%, var(--m-crema) 0%, #7A4A30 34%, var(--m-coffee) 70%); box-shadow: 0 0 0 5px var(--m-ceramic), 0 0 0 6px var(--m-ceramic-rim); }
+.m-ring--handle { border-radius: 8px; background: linear-gradient(180deg, var(--m-ceramic) 40%, var(--m-ceramic-2) 100%); }
+
+/* steps: one line at a time, bottom left */
+/* bottoms are lifted by the toolbar's height (100lvh - 100svh): the stage is the large viewport, the toolbar may cover its foot */
+.is-3d .m-steps { display: block; position: absolute; z-index: 4; left: var(--m-side); width: 10rem; height: 5rem;
+  bottom: calc(6vh + env(safe-area-inset-bottom)); bottom: calc(100lvh - 100svh + 6vh + env(safe-area-inset-bottom));
+  transition: opacity 300ms var(--ease-out); }
+/* a card passing under the label (masa.js): the label and the line step aside for that moment */
+.is-3d .m-stage[data-crowded] .m-steps { opacity: 0; }
+.m-steps li { position: absolute; left: 0; bottom: 0; display: flex; align-items: baseline; gap: var(--s-3); white-space: nowrap;
+  padding: 6px 16px 8px 12px; border-radius: 14px; background: var(--m-label); box-shadow: 0 10px 24px -16px var(--m-table-shadow);
+  opacity: 0; transform: translateY(10px); transition: opacity 400ms var(--ease-out), transform 400ms var(--ease-out); }
+.m-steps li[data-on] { opacity: 1; transform: none; }
+.m-step-n { font: italic 400 2.75rem/1 var(--font-serif); color: var(--c-rose); font-variant-numeric: lining-nums; }
+.m-step-of { font: 400 1.125rem/1.1 var(--font-serif); color: var(--c-ink-2); font-variant-numeric: lining-nums; }
+.is-3d .m-progress { display: block; position: absolute; z-index: 4; left: var(--m-side); right: max(var(--gutter), 6vw, env(safe-area-inset-right)); height: 2px;
+  bottom: calc(3vh + env(safe-area-inset-bottom)); bottom: calc(100lvh - 100svh + 3vh + env(safe-area-inset-bottom));
+  background: var(--c-hairline); border-radius: 2px; overflow: hidden; opacity: 0; transition: opacity 300ms var(--ease-out); }
+.is-3d .m-progress[data-on] { opacity: 1; }
+.m-progress span { display: block; height: 100%; background: var(--c-cta); transform-origin: 0 50%; transform: scaleX(0); will-change: transform; }
+
+/* ---------- phones ---------- */
+@media (max-width: 719px) {
+  .masa-body { --m-head: 64px; }
+  .is-3d .m-hero { top: calc(var(--m-head) + 1vh); }
+  .m-lede { margin-top: var(--s-3); }
+  .m-cta { margin-top: var(--s-5); justify-items: stretch; width: 100%; }
+  .is-3d .m-steps { left: var(--m-safe-l); bottom: calc(5vh + env(safe-area-inset-bottom)); bottom: calc(100lvh - 100svh + 5vh + env(safe-area-inset-bottom)); }
+  .m-step-n { font-size: 2.25rem; }
+  .m-pill { height: 36px; padding: 0 14px; font-size: 0.875rem; }
+  .m-nav { --nav-gap: var(--s-3); }
+}
+@media (max-width: 359px) { .m-nav .top-link { display: none; } }
+
+/* short screens (a phone on its side): the first screen's words and button stay clear of the progress line */
+@media (max-height: 520px) and (min-width: 560px) {
+  .is-3d .m-hero { top: calc(var(--m-head) - 8px); }
+  .m-title { font-size: clamp(2rem, 0.5rem + 9vh, 3.25rem); }
+  .m-lede { margin-top: var(--s-2); }
+  .m-cta { margin-top: var(--s-3); }
+}

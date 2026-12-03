@@ -211,3 +211,7 @@ a { color: inherit; }
 .two h3 { font: var(--t-eyebrow); letter-spacing: 0.08em; text-transform: uppercase; color: var(--c-rose); }
 .two .muted h3 { color: var(--c-ink-2); }
 .two ul { margin-top: var(--s-3); }
+.doc .closing { margin-top: var(--s-10); }
+.doc .back + .back-note { margin-top: var(--s-2); text-align: left; }
+.doc .meta { margin-top: var(--s-2); font: var(--t-caption); color: var(--c-ink-2); }
+.doc h2 { font-size: 1.25rem; margin-top: var(--s-8); }
