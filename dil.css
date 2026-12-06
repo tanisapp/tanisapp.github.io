@@ -265,3 +265,8 @@ body { background: var(--zemin); color: var(--acik); }
 @media (min-width: 960px) { .ekran { top: auto; bottom: clamp(2rem, 5vw, 4rem); } }
 /* denetim düzeltmeleri */
 h3.mkart-ad { margin: 0; line-height: 1.25; }
+/* gün hapları tek satırda kalır */
+.gunler { flex-wrap: nowrap; }
+.gunler span { white-space: nowrap; }
+.ekran { min-width: min-content; }
+.gunler { gap: 0.25rem; }
