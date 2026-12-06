@@ -270,3 +270,21 @@ h3.mkart-ad { margin: 0; line-height: 1.25; }
 .gunler span { white-space: nowrap; }
 .ekran { min-width: min-content; }
 .gunler { gap: 0.25rem; }
+/* büyük yazı ayarında son başlık dar ekrandan taşmasın */
+.baslik--buyuk { font-size: min(clamp(2.75rem, 1.6rem + 6vw, 7rem), 13vw); }
+/* örnek kart: normal yazıda günler tek satır, büyük yazıda sayfayı taşırmadan kırılabilir */
+.gunler { flex-wrap: wrap; }
+.ekran { min-width: 0; }
+@media (max-width: 959px) { .ekran { width: min(15rem, calc(100% - 1rem)); } }
+@media (min-width: 960px) { .ekran { width: min(18rem, 60%); } }
+/* başlıklar büyük yazı ayarında da ekran genişliğini aşmaz (normal boyutta değişmez) */
+.baslik:not(.baslik--buyuk) { font-size: min(clamp(2.5rem, 1.5rem + 3.6vw, 4rem), 12.5vw); }
+.giris h1 { font-size: min(clamp(2.35rem, 1.1rem + 4.6vw, 5.2rem), 11.8vw); }
+@media (max-width: 359px) { .giris h1 { font-size: min(2.1rem, 10.5vw); } }
+.buyuk-soz { font-size: min(clamp(6rem, 3rem + 14vw, 13rem), 30vw); }
+.buyuk-satir b { font-size: min(clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem), 9vw); }
+.buyuk-satir > * { min-width: 0; overflow-wrap: break-word; }
+.guven li { grid-template-columns: 2.5rem minmax(0, 1fr); }
+.guven li > span { overflow-wrap: break-word; }
+.alt-linkler { grid-template-columns: repeat(auto-fill, minmax(min(7rem, 100%), max-content)); column-gap: clamp(1.5rem, 6vw, 3rem); }
+@media (min-width: 760px) { .alt-linkler { grid-template-columns: repeat(3, max-content); } }

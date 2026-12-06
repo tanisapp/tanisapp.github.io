@@ -35,3 +35,7 @@ h1 { margin: 0 0 1.25rem; font: 400 clamp(2.3rem, 1.4rem + 3.6vw, 4rem)/1.02 var
 .alt a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .alt .telif { margin-left: auto; opacity: 0.7; }
 @media (prefers-reduced-motion: reduce) { .dugme { transition: filter 160ms; } .dugme:hover, .dugme:active { transform: none; } }
+/* büyük yazı ayarında dar ekrandan taşmasın */
+h1 { font-size: min(clamp(2.3rem, 1.4rem + 3.6vw, 4rem), 13vw); }
+.kagit a[href^="mailto:"] { overflow-wrap: anywhere; }
+.kagit, .alt > * { min-width: 0; }
