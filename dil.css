@@ -288,3 +288,29 @@ h3.mkart-ad { margin: 0; line-height: 1.25; }
 .guven li > span { overflow-wrap: break-word; }
 .alt-linkler { grid-template-columns: repeat(auto-fill, minmax(min(7rem, 100%), max-content)); column-gap: clamp(1.5rem, 6vw, 3rem); }
 @media (min-width: 760px) { .alt-linkler { grid-template-columns: repeat(3, max-content); } }
+
+/* ---------- ortak dil önizlemesi · 7 Aralık 2026 ---------- */
+.gizli { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* başlık bir mesaj baloncuğu: gönderilen mesaj gibi sağ alt köşesi sivri */
+.giris h1.h1-balon { display: inline-block; max-width: min(13ch, 100%); padding: 0.28em 0.55em 0.34em; border-radius: 0.62em 0.62em 0.14em 0.62em; background: var(--kagit); color: var(--murekkep); box-shadow: 0 24px 50px -28px rgb(0 0 0 / 0.7); }
+.ornek-etiket { display: inline-block; padding: 0.15rem 0.6rem; border-radius: 999px; background: rgb(43 21 27 / 0.08); font-size: 0.8rem; letter-spacing: 0.02em; }
+.sohbet { display: grid; gap: 0.7rem; margin-top: 1.4rem; max-width: 30rem; padding: 0; list-style: none; }
+.balon { max-width: 85%; padding: 0.7rem 1rem 0.75rem; border-radius: 1.2rem; font: 400 clamp(1.25rem, 1.05rem + 0.9vw, 1.7rem)/1.25 var(--baslik); overflow-wrap: break-word; }
+.balon--sen { justify-self: end; background: var(--murekkep); color: var(--acik); border-bottom-right-radius: 0.3rem; }
+.balon--o { justify-self: start; background: var(--acik); color: var(--murekkep); border-bottom-left-radius: 0.3rem; }
+.sohbet + .girinti { margin-top: 2rem; }
+.girinti--yakin { margin-top: 1rem; }
+.oneri-metin .girinti { margin-left: 0; }
+.ekran-ust { font: 400 1.5rem/1.1 var(--baslik); }
+.ekran-dugme--ikincil { background: transparent; color: var(--murekkep); box-shadow: inset 0 0 0 1px rgb(43 21 27 / 0.25); font-weight: 400; }
+.cipler { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 1.6rem; padding: 0; list-style: none; }
+.cipler li { padding: 0.3rem 0.75rem; border-radius: 999px; font-size: 0.9rem; color: var(--kagit); box-shadow: inset 0 0 0 1px rgb(242 201 190 / 0.35); }
+.yan .cipler { margin-left: 0; }
+@media (max-width: 959px) { .cipler { margin-left: clamp(2.5rem, 12vw, 22rem); } }
+.kalp { display: inline-block; width: 1.1rem; height: 1rem; margin-left: 0.4rem; vertical-align: -0.1rem; background: var(--bordo);
+  clip-path: path("M8.8 15.4 1.6 8.4A4.4 4.4 0 0 1 8.8 2.6a4.4 4.4 0 0 1 7.2 5.8Z"); }
+.eslesti { display: flex; align-items: center; gap: 0.5rem; margin: 0 0.9rem; font-size: 0.72rem; color: rgb(43 21 27 / 0.6); }
+.eslesti::before, .eslesti::after { content: ""; flex: 1; height: 1px; background: rgb(43 21 27 / 0.18); }
+.pkart-mesaj { justify-self: end; max-width: 85%; margin: 0.6rem 0.9rem 1rem; padding: 0.45rem 0.75rem; border-radius: 1rem 1rem 0.25rem 1rem; background: var(--murekkep); color: var(--acik); font-size: 0.9rem; overflow-wrap: anywhere; }
+.guven-son { margin-top: 2.4rem; margin-left: clamp(0rem, 12vw, 22rem); max-width: 34rem; font: 400 clamp(1.3rem, 1.1rem + 0.9vw, 1.8rem)/1.25 var(--baslik); }
+.son .eylem-not { max-width: 22rem; }
