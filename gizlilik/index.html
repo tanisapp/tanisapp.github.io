@@ -2,15 +2,15 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; font-src 'self'; base-uri 'none'; object-src 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self' data:; base-uri 'none'; object-src 'none'; form-action 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Gizlilik | Tanış</title>
-<meta name="description" content="Tanış'ın sitesi ve formları hangi bilgiyi tutuyor.">
-<meta name="theme-color" content="#150C0F">
+<title>Gizlilik · tanış</title>
+<meta name="description" content="tanış'ın sitesi ve formları hangi bilgiyi tutuyor.">
+<meta name="theme-color" content="#0e0c0b">
 <link rel="canonical" href="https://tanisapp.com/gizlilik/">
-<meta property="og:title" content="Gizlilik | Tanış">
-<meta property="og:description" content="Tanış'ın sitesi ve formları hangi bilgiyi tutuyor.">
+<meta property="og:title" content="Gizlilik · tanış">
+<meta property="og:description" content="tanış'ın sitesi ve formları hangi bilgiyi tutuyor.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://tanisapp.com/gizlilik/">
 <meta property="og:locale" content="tr_TR">
@@ -22,34 +22,45 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="stylesheet" href="/belge.css">
+<link rel="stylesheet" href="/belge.css?v=2">
 </head>
 <body>
 <a class="atla" href="#ana">İçeriğe geç</a>
 <header class="ust">
-  <a class="logo" href="/">tanış</a>
-  <a class="ust-bag" href="/">Ana sayfa</a>
+  <a class="marka" href="/" aria-label="tanış, ana sayfa">tanış</a>
+  <a class="dugme dugme--kucuk" href="/#anket-formu">Anketi doldur</a>
 </header>
 <main id="ana">
-  <article class="kagit">
+  <article class="belge">
+    <p class="belge__ust">tanış · İstanbul</p>
     <h1>Gizlilik</h1>
-    <p class="giris">Bu site çerez kullanmaz. Bilgi yalnız iki Google formunda istenir: ilk buluşma anketinde ve açılış haberi formunda.</p>
-    <p>Siteyi barındıran hizmet, güvenlik için IP gibi teknik kayıt tutar.</p>
-    <p>İlk buluşma anketi ana sayfada sorulur; cevapların isimsiz olarak Google formuna gider. Anket adını ya da iletişim bilgini sormaz. Sonuçları yalnız toplu paylaşırız.</p>
-    <p>Açılış haberi <a href="https://docs.google.com/forms/d/e/1FAIpQLSc20ZKn55QTTRtaWVNHc0Sv_ghqg4n5Xw8KPI1XcrJxw2kxqA/viewform" rel="noopener">formuna</a> yazdığın e-postayı yalnız Tanış açılınca sana haber vermek için tutarız. Satmayız, kimseyle paylaşmayız.</p>
-    <p>Formlar Google'da, sunucuları yurt dışında.</p>
-    <p>E-postanı açılış haberinden sonra 30 gün içinde, Tanış açılmasa da en geç 30 Haziran 2027'de sileriz. Daha önce silinsin istersen <a href="mailto:tanisapp.iletisim@gmail.com">tanisapp.iletisim@gmail.com</a> adresine yazman yeter.</p>
+    <p class="giris">Bu site çerez kullanmaz, tarayıcına bir şey kaydetmez ve başka sitelerden kod yüklemez. Bilgi yalnız iki yerde istenir: ana sayfadaki ilk buluşma anketinde ve isteğe bağlı açılış haberi formunda.</p>
+
+    <h2>İlk buluşma anketi</h2>
+    <ul>
+      <li>Anket ana sayfada sorulur. Adını, e-postanı ya da telefonunu sormaz.</li>
+      <li>Cevapların yalnız <strong>Gönder</strong>'e bastığında, isimsiz olarak tanış'ın Google formuna gider. Yarıda bırakırsan hiçbir şey gönderilmez.</li>
+      <li>“18'den küçüğüm” seçersen anket orada biter; <strong>Gönder</strong>'e basarsan yalnız bu cevap kaydedilir.</li>
+      <li>Cevaplar isimsiz olduğu için tek bir kişinin cevabını sonradan bulup silemeyiz.</li>
+      <li>Sonuçları yalnız toplu olarak paylaşırız.</li>
+    </ul>
+
+    <h2>Açılış haberi formu</h2>
+    <p>Anketin sonunda istersen ayrı bir <a href="https://docs.google.com/forms/d/e/1FAIpQLSc20ZKn55QTTRtaWVNHc0Sv_ghqg4n5Xw8KPI1XcrJxw2kxqA/viewform" rel="noopener">açılış haberi formuna</a> geçersin. Oraya yazdığın e-postayı yalnız tanış açılınca sana haber vermek için tutarız. Satmayız, kimseyle paylaşmayız.</p>
+    <p>E-postanı açılış haberinden sonra 30 gün içinde, tanış açılmasa da en geç 30 Haziran 2027'de sileriz. Daha önce silinsin istersen <a href="mailto:tanisapp.iletisim@gmail.com">tanisapp.iletisim@gmail.com</a> adresine yazman yeter.</p>
+
+    <h2>Google ve barındırma</h2>
+    <p>İki form da Google Forms'ta; sunucuları yurt dışında. Formlara bilgi gönderdiğinde Google, IP adresin gibi teknik bilgileri görebilir.</p>
+    <p>Site GitHub Pages'te barınıyor. GitHub da güvenlik için IP adresi gibi teknik kayıtlar tutar. Bizim ayrıca bir ziyaret sayacımız ya da reklam kodumuz yok.</p>
+
     <p class="not">Son güncelleme: 20 Aralık 2026</p>
   </article>
 </main>
 <footer class="alt">
-  <nav class="alt-nav" aria-label="Alt bilgi">
-    <a href="/#nasil">nasıl işliyor</a>
-    <a href="/hakkinda/">hakkında</a>
-    <a href="/gizlilik/">gizlilik</a>
-    <a href="mailto:tanisapp.iletisim@gmail.com">iletişim</a>
-  </nav>
-  <span class="telif">© 2026 Tanış · İstanbul</span>
+  <p>İletişim: <a href="mailto:tanisapp.iletisim@gmail.com">tanisapp.iletisim@gmail.com</a></p>
+  <p><a href="/">Ana sayfa</a> · <a href="/hakkinda/">Hakkında</a> · <a href="/gizlilik/">Gizlilik</a></p>
+  <p class="soluk">© 2026 Tanış · İstanbul</p>
+  <p class="alt__marka" aria-hidden="true">tanış</p>
 </footer>
 </body>
 </html>
