@@ -23,9 +23,9 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>html{background:#0e0c0b;color-scheme:dark}</style>
-<link rel="preload" as="image" href="img/durak-0.webp" imagesrcset="img/durak-0-1280.webp 1280w, img/durak-0.webp 1920w" imagesizes="100vw" fetchpriority="high">
+<link rel="preload" as="image" href="img/durak-0.webp" imagesrcset="img/durak-0-1280.webp 1280w, img/durak-0.webp 1920w" imagesizes="(max-aspect-ratio: 1/1) 107vh, 100vw" fetchpriority="high">
 <script>document.documentElement.classList.add('js');addEventListener('load',function(){if(!window.GERI_SAR_DURUM)document.documentElement.classList.remove('js')})</script>
-<link rel="stylesheet" href="site.css?v=15">
+<link rel="stylesheet" href="site.css?v=16">
 </head>
 <body>
 <a class="atla" href="#icerik">İçeriğe geç</a>
@@ -45,11 +45,11 @@
   <!-- GERİ SAR: tek kadraj, kaydırdıkça akşam geriye akar -->
   <section class="geri" aria-label="Bir ilk buluşma, geriye doğru">
     <div class="sahne" aria-hidden="true">
-      <img class="sahne__kare sahne__kare--on" data-durak="0" src="img/durak-0.webp" srcset="img/durak-0-1280.webp 1280w, img/durak-0.webp 1920w" fetchpriority="high" sizes="100vw" width="1920" height="1080" alt="">
-      <img class="sahne__kare" data-durak="1" src="img/durak-1.webp" srcset="img/durak-1-1280.webp 1280w, img/durak-1.webp 1920w" sizes="100vw" width="1920" height="1080" alt="" fetchpriority="low">
-      <img class="sahne__kare" data-durak="2" src="img/durak-2.webp" srcset="img/durak-2-1280.webp 1280w, img/durak-2.webp 1920w" sizes="100vw" width="1920" height="1080" alt="" fetchpriority="low">
-      <img class="sahne__kare" data-durak="3" src="img/durak-3.webp" srcset="img/durak-3-1280.webp 1280w, img/durak-3.webp 1920w" sizes="100vw" width="1920" height="1080" alt="" fetchpriority="low">
-      <img class="sahne__kare" data-durak="4" src="img/durak-4.webp" srcset="img/durak-4-1280.webp 1280w, img/durak-4.webp 1920w" sizes="100vw" width="1920" height="1080" alt="" fetchpriority="low">
+      <img class="sahne__kare sahne__kare--on" data-durak="0" src="img/durak-0.webp" srcset="img/durak-0-1280.webp 1280w, img/durak-0.webp 1920w" fetchpriority="high" sizes="(max-aspect-ratio: 1/1) 107vh, 100vw" width="1920" height="1080" alt="">
+      <img class="sahne__kare" data-durak="1" src="img/durak-1.webp" srcset="img/durak-1-1280.webp 1280w, img/durak-1.webp 1920w" sizes="(max-aspect-ratio: 1/1) 107vh, 100vw" width="1920" height="1080" alt="" fetchpriority="low">
+      <img class="sahne__kare" data-durak="2" src="img/durak-2.webp" srcset="img/durak-2-1280.webp 1280w, img/durak-2.webp 1920w" sizes="(max-aspect-ratio: 1/1) 107vh, 100vw" width="1920" height="1080" alt="" fetchpriority="low">
+      <img class="sahne__kare" data-durak="3" src="img/durak-3.webp" srcset="img/durak-3-1280.webp 1280w, img/durak-3.webp 1920w" sizes="(max-aspect-ratio: 1/1) 107vh, 100vw" width="1920" height="1080" alt="" fetchpriority="low">
+      <img class="sahne__kare" data-durak="4" src="img/durak-4.webp" srcset="img/durak-4-1280.webp 1280w, img/durak-4.webp 1920w" sizes="(max-aspect-ratio: 1/1) 107vh, 100vw" width="1920" height="1080" alt="" fetchpriority="low">
       <canvas class="sahne__film"></canvas>
       <div class="sahne__karart"></div>
       <div class="gren"></div>
@@ -80,7 +80,7 @@
 
       <article class="durak" data-dk="1170" id="durak-guven">
         <p class="durak__saat">19:30</p>
-        <h2>Erken geldi. Biri biliyordu.</h2>
+        <h2>Nerede olduğunu biri biliyordu.</h2>
         <p>Çıkmadan önce nerede ve ne zaman buluşacağını bir arkadaşına yollamıştı. Mesaj kendi telefonundan gitti; bize bir şey gelmedi.</p>
         <p class="kart-satir"><span class="ikon" aria-hidden="true">✓</span>Biri bilsin · Cumartesi 19:30</p>
       </article>
@@ -165,8 +165,8 @@
 </footer>
 
 <script src="film.js?v=3" defer></script>
-<script src="site.js?v=4" defer></script>
+<script src="site.js?v=5" defer></script>
 <script src="anket-veri.js?v=3" defer></script>
-<script src="anket.js?v=6" defer></script>
+<script src="anket.js?v=8" defer></script>
 </body>
 </html>

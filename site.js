@@ -205,7 +205,9 @@
      Durak kutusu ekrandan uzun; görünürlüğü başlığa bakarak ver ki yazı yukarı kayarken saatin üstüne binmeden sönsün. */
   const gozcu = new IntersectionObserver((girdiler) => {
     girdiler.forEach((g) => g.target.closest('.durak').classList.toggle('gorunur', g.isIntersecting));
-  }, { rootMargin: '-32% 0px -8% 0px' });   // başlık üst üçte bire çıkınca söner; logonun altına girmez
+  }, { rootMargin: matchMedia('(max-aspect-ratio: 1/1)').matches
+    ? '-32% 0px -8% 0px'      // telefon: başlık üst üçte bire çıkınca söner; saatin ve logonun altına girmez
+    : '-18% 0px -8% 0px' });  // yatay ekran: saat altta; yazı kare durakta dururken erken sönmesin
   duraklar.forEach((d) => { const h = d.querySelector('h1, h2'); if (h) gozcu.observe(h); });
 
   /* ---------- başlat ---------- */
@@ -214,10 +216,13 @@
     tuval.width = FILM.en;
     tuval.height = FILM.boy;
     ctx = tuval.getContext('2d', { alpha: false });
-    // Açılış karesiyle yarışmasın: sayfa yüklendikten sonra, tarayıcı boşta kalınca indir.
+    // Kareler (~6,5 MB) yalnız kaydıran için iner: hiç kaydırmayanın verisi gitmez.
+    // Açılış karesiyle de yarışmasın: sayfa yüklendikten sonra, tarayıcı boşta kalınca.
     const basla = () => (window.requestIdleCallback ? requestIdleCallback(indir, { timeout: 2000 }) : setTimeout(indir, 300));
-    if (document.readyState === 'complete') basla();
-    else addEventListener('load', basla, { once: true });
+    const yukleninceBasla = () => (document.readyState === 'complete' ? basla() : addEventListener('load', basla, { once: true }));
+    if (scrollY > 0) { yukleninceBasla(); return; }
+    const ilkKaydirma = () => { removeEventListener('scroll', ilkKaydirma); yukleninceBasla(); };
+    addEventListener('scroll', ilkKaydirma, { passive: true });
   }
 
   mq.addEventListener('change', (e) => { azHareket = e.matches; filmiHazirla(); sonGosterilen = -2; iste(); });

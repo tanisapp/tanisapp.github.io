@@ -28,6 +28,14 @@
     }, []);
   }
 
+  /** Sayaçtaki toplam ilerledikçe büyümesin: henüz cevaplanmamış dallanmanın en uzun yolu sayılır (18 altı hariç). */
+  function enCokSoru(c) {
+    const liste = gorunenler(c);
+    const acik = liste.find((s) => !(c[s.id] || []).length && A.sorular.some((q) => q.kosul && s.id in q.kosul));
+    if (!acik) return liste.length;
+    return Math.max(...acik.secenekler.filter((v) => v !== acik.bitiren).map((v) => enCokSoru({ ...c, [acik.id]: [v] })));
+  }
+
   const el = (etiket, ozellik = {}, ...cocuklar) => {
     const e = document.createElement(etiket);
     Object.entries(ozellik).forEach(([k, v]) => {
@@ -48,9 +56,9 @@
     const sonAdim = adim === liste.length - 1;
 
     const cubuk = el('div', { sinif: 'anket__cubuk', 'aria-hidden': 'true' }, el('i'));
-    cubuk.firstChild.style.transform = `scaleX(${(adim + 1) / liste.length})`;
+    cubuk.firstChild.style.transform = `scaleX(${(adim + 1) / enCokSoru(cevaplar)})`;
     const ust = el('div', { sinif: 'anket__ust' },
-      el('span', { sinif: 'anket__sayac', metin: `${adim + 1} / ${liste.length}` }), cubuk);
+      el('span', { sinif: 'anket__sayac', metin: `${adim + 1} / ${enCokSoru(cevaplar)}` }), cubuk);
 
     const sahne = s.sahne ? el('p', { sinif: 'anket__sahne', metin: s.sahne }) : null;
     const legend = el('legend', { metin: s.soru });
@@ -119,8 +127,8 @@
   /** Cevap soru sayısını değiştirebilir (18'den küçük, İstanbul dışı): sayaç, çubuk ve düğme yazısı yeniden. */
   function ustGuncelle() {
     const liste = gorunenler(cevaplar);
-    kok.querySelector('.anket__sayac').textContent = `${adim + 1} / ${liste.length}`;
-    kok.querySelector('.anket__cubuk i').style.transform = `scaleX(${(adim + 1) / liste.length})`;
+    kok.querySelector('.anket__sayac').textContent = `${adim + 1} / ${enCokSoru(cevaplar)}`;
+    kok.querySelector('.anket__cubuk i').style.transform = `scaleX(${(adim + 1) / enCokSoru(cevaplar)})`;
     kok.querySelector('button[type="submit"]').textContent = adim === liste.length - 1 ? 'Gönder' : 'Devam';
   }
 
@@ -178,7 +186,6 @@
     tesekkur: 'Teşekkürler.',
     tesekkurSahne: '23:41',
     tesekkurYazi: "Cevapların isimsiz olarak gönderildi. tanış'ı bu cevaplara bakarak yapıyoruz.",
-    tesekkurSon: 'Şemsiyeye gelince: bence hâlâ bilerek.',
     kucukBaslik: 'Bu anket 18 yaş ve üstü için.',
     kucukYazi: 'Yalnız yaş aralığın gönderildi; başka bir şey sormadık. İlgin için teşekkürler.',
     haberBaslik: 'Açıldığında haber verelim mi?',
@@ -198,10 +205,9 @@
     const baslik = el('h3', { tabindex: '-1', metin: kucuk ? METIN.kucukBaslik : METIN.tesekkur });
     const yazi = el('p', { metin: kucuk ? METIN.kucukYazi : METIN.tesekkurYazi });
     const sahne = kucuk ? null : el('p', { sinif: 'anket__sahne', metin: METIN.tesekkurSahne });
-    const son = kucuk ? null : el('p', { sinif: 'anket__son', metin: METIN.tesekkurSon });
     // Açılış haberi yalnız yetişkinlere sorulur; isteğe bağlı, ayrı forma ayrı istekle gider.
     haberAcik = !kucuk && Boolean(A.haber);
-    kok.replaceChildren(el('div', { sinif: 'anket__bitti' }, sahne, baslik, yazi, son, haberAcik ? haberAlani() : null));
+    kok.replaceChildren(el('div', { sinif: 'anket__bitti' }, sahne, baslik, yazi, haberAcik ? haberAlani() : null));
     kok.dataset.durum = 'gonderildi';
     baslik.focus({ preventScroll: true });
   }
