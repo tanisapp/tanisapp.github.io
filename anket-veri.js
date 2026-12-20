@@ -1,18 +1,30 @@
 /* tanış ilk buluşma anketi: Google Forms'taki soruların birebir kopyası (19.12.2026'da formdan çıkarıldı).
    Seçenek metinleri formdakiyle harfi harfine aynı olmalı; yoksa cevap forma "diğer" gibi düşer.
+   etiketler: ekranda görünen metin (forma yine seçenek metni gider); secenekler sırası yalnız ekran sırasıdır.
+   sahne: sorunun üstündeki küçük saat etiketi; sitedeki geri sarılan akşamın sahnesine bağlar, ölçüme karışmaz.
+   soru metni forma gitmez (Google yalnız entry ve seçenek metnini alır); anlamı formdakiyle aynı kalmalı.
    bolum: formdaki bölüm sırası (pageHistory için). kosul: soru yalnız bu cevap verildiyse sorulur.
    Bu dosya veri; mantık anket.js'te. */
 window.ANKET = Object.freeze({
   adres: 'https://docs.google.com/forms/d/e/1FAIpQLSdZQ_UtPKjdAIfDOfonUk4HaJ9SG9FEm6REjTAUsVyb9QOo_Q/formResponse',
-  // Formun teşekkür sayfasındaki isteğe bağlı "açılınca haber al" formu
-  haberFormu: 'https://docs.google.com/forms/d/e/1FAIpQLSc20ZKn55QTTRtaWVNHc0Sv_ghqg4n5Xw8KPI1XcrJxw2kxqA/viewform',
+  /* Açılış haberi: AYRI bir Google Forms formu (20.12.2026'da formdan çıkarıldı). Anket cevaplarıyla aynı istekte
+     ya da aynı kayıtta gitmez; teşekkür ekranında, anket gönderildikten sonra ve yalnız istenirse ayrıca gönderilir.
+     Onay kutusunun değeri formdaki seçenekle harfi harfine aynı olmalı. */
+  haber: Object.freeze({
+    adres: 'https://docs.google.com/forms/d/e/1FAIpQLSc20ZKn55QTTRtaWVNHc0Sv_ghqg4n5Xw8KPI1XcrJxw2kxqA/formResponse',
+    eposta: '1667458359',
+    riza: '1289363422',
+    rizaMetni: "E-postamın yalnız Tanış'ın açılış haberi için kullanılmasına ve yurt dışındaki Google sunucularına aktarılmasına açık rıza veriyorum.",
+  }),
   sorular: Object.freeze([
     {
       "id": "yas",
       "bolum": 0,
       "entry": "616352115",
       "tip": "tek",
-      "soru": "Yaş aralığın",
+      "sahne": "Başlamadan",
+      "soru": "Kaç yaşındasın?",
+      "ipucu": "Anket 18 yaş ve üstü için.",
       "zorunlu": true,
       "secenekler": [
         "18'den küçüğüm",
@@ -28,21 +40,29 @@ window.ANKET = Object.freeze({
       "bolum": 1,
       "entry": "2001664050",
       "tip": "tek",
-      "soru": "Cinsiyetin",
+      "sahne": "Başlamadan",
+      "soru": "Cinsiyetin ne?",
+      "ipucu": "Cevapları karşılaştırabilmek için soruyoruz.",
       "zorunlu": true,
       "secenekler": [
         "Kadın",
         "Erkek",
-        "Belirtmek istemiyorum",
-        "Başka"
-      ]
+        "Başka",
+        "Belirtmek istemiyorum"
+      ],
+      "etiketler": {
+        "Başka": "Diğer",
+        "Belirtmek istemiyorum": "Söylemek istemiyorum"
+      }
     },
     {
       "id": "plan",
       "bolum": 1,
       "entry": "353738203",
       "tip": "tek",
-      "soru": "Eşleştiğin biriyle buluşma planını genelde nasıl yapıyorsunuz?",
+      "sahne": "Eşleştikten sonra",
+      "soru": "Eşleştin, yazışıyorsunuz. Buluşma planını genelde nasıl yapıyorsunuz?",
+      "ipucu": "Hiç kullanmadıysan son seçeneği seç.",
       "zorunlu": true,
       "secenekler": [
         "Ben öneririm",
@@ -50,13 +70,17 @@ window.ANKET = Object.freeze({
         "Uzun yazışıp birlikte karar veririz",
         "Çoğu zaman buluşmaya dönmüyor",
         "Tanışma uygulaması kullanmadım"
-      ]
+      ],
+      "etiketler": {
+        "O önerir": "Karşımdaki önerir"
+      }
     },
     {
       "id": "sehir",
       "bolum": 1,
       "entry": "549259738",
       "tip": "tek",
+      "sahne": "18:30 · Yer",
       "soru": "Hangi şehirde yaşıyorsun?",
       "zorunlu": true,
       "secenekler": [
@@ -75,7 +99,9 @@ window.ANKET = Object.freeze({
       "bolum": 2,
       "entry": "659823643",
       "tip": "tek",
+      "sahne": "18:30 · Yer",
       "soru": "İstanbul'da en çok hangi semtte vakit geçiriyorsun?",
+      "ipucu": "Evinin olduğu yer değil, en çok bulunduğun yer.",
       "zorunlu": true,
       "secenekler": [
         "Kadıköy",
@@ -85,6 +111,9 @@ window.ANKET = Object.freeze({
         "Üsküdar",
         "İstanbul'da başka bir semt"
       ],
+      "etiketler": {
+        "İstanbul'da başka bir semt": "Başka bir semt"
+      },
       "kosul": {
         "sehir": "İstanbul"
       }
@@ -94,7 +123,9 @@ window.ANKET = Object.freeze({
       "bolum": 3,
       "entry": "574070371",
       "tip": "cok",
-      "soru": "Bu semtte ilk buluşma için hangilerine giderdin? (en fazla 3)",
+      "sahne": "18:30 · Masa",
+      "soru": "Kadıköy'de ilk buluşma için hangilerine giderdin?",
+      "ipucu": "En fazla üç. Bilmediğin ya da gitmeyeceğin yerleri boş bırak.",
       "zorunlu": false,
       "secenekler": [
         "Asuman Moda",
@@ -104,7 +135,6 @@ window.ANKET = Object.freeze({
         "Coffee Manifesto (Yeldeğirmeni)",
         "Story Coffee & Food (Yeldeğirmeni)"
       ],
-      "ipucu": "Bilmediğin ya da gitmeyeceğin yerleri boş bırak.",
       "enCok": 3,
       "kosul": {
         "semt": "Kadıköy"
@@ -115,7 +145,9 @@ window.ANKET = Object.freeze({
       "bolum": 4,
       "entry": "656830343",
       "tip": "cok",
-      "soru": "Bu semtte ilk buluşma için hangilerine giderdin? (en fazla 3)",
+      "sahne": "18:30 · Masa",
+      "soru": "Beşiktaş'ta ilk buluşma için hangilerine giderdin?",
+      "ipucu": "En fazla üç. Bilmediğin ya da gitmeyeceğin yerleri boş bırak.",
       "zorunlu": false,
       "secenekler": [
         "Minoa Akaretler",
@@ -137,7 +169,6 @@ window.ANKET = Object.freeze({
         "Yıldız Parkı Kır Kahvesi Sosyal Tesisi",
         "Kahve Dünyası Beşiktaş (Çarşı)"
       ],
-      "ipucu": "Bilmediğin ya da gitmeyeceğin yerleri boş bırak.",
       "enCok": 3,
       "kosul": {
         "semt": "Beşiktaş"
@@ -148,7 +179,9 @@ window.ANKET = Object.freeze({
       "bolum": 5,
       "entry": "4302865",
       "tip": "cok",
-      "soru": "Bu semtte ilk buluşma için hangilerine giderdin? (en fazla 3)",
+      "sahne": "18:30 · Masa",
+      "soru": "Şişli'de ilk buluşma için hangilerine giderdin?",
+      "ipucu": "En fazla üç. Bilmediğin ya da gitmeyeceğin yerleri boş bırak.",
       "zorunlu": false,
       "secenekler": [
         "Casa Cooklife (Bomonti)",
@@ -166,7 +199,6 @@ window.ANKET = Object.freeze({
         "Rawsters Topağacı (Teşvikiye)",
         "Vi Coffee & Healthy Living (Teşvikiye)"
       ],
-      "ipucu": "Bilmediğin ya da gitmeyeceğin yerleri boş bırak.",
       "enCok": 3,
       "kosul": {
         "semt": "Şişli"
@@ -177,7 +209,9 @@ window.ANKET = Object.freeze({
       "bolum": 6,
       "entry": "250336046",
       "tip": "cok",
-      "soru": "Bu semtte ilk buluşma için hangilerine giderdin? (en fazla 3)",
+      "sahne": "18:30 · Masa",
+      "soru": "Sarıyer'de ilk buluşma için hangilerine giderdin?",
+      "ipucu": "En fazla üç. Bilmediğin ya da gitmeyeceğin yerleri boş bırak.",
       "zorunlu": false,
       "secenekler": [
         "Kahve Dünyası, Vadi İstanbul AVM (Ayazağa/Maslak)",
@@ -188,7 +222,6 @@ window.ANKET = Object.freeze({
         "Cafe Nar (Rumelihisarı)",
         "Rumeli Kale Cafe & Restaurant (Rumelihisarı)"
       ],
-      "ipucu": "Bilmediğin ya da gitmeyeceğin yerleri boş bırak.",
       "enCok": 3,
       "kosul": {
         "semt": "Sarıyer"
@@ -199,7 +232,9 @@ window.ANKET = Object.freeze({
       "bolum": 7,
       "entry": "1841804661",
       "tip": "cok",
-      "soru": "Bu semtte ilk buluşma için hangilerine giderdin? (en fazla 3)",
+      "sahne": "18:30 · Masa",
+      "soru": "Üsküdar'da ilk buluşma için hangilerine giderdin?",
+      "ipucu": "En fazla üç. Bilmediğin ya da gitmeyeceğin yerleri boş bırak.",
       "zorunlu": false,
       "secenekler": [
         "Nevmekân Kuzguncuk",
@@ -207,7 +242,6 @@ window.ANKET = Object.freeze({
         "Katibim Cafe & Restaurant (Salacak)",
         "Nevmekân Sahil (Şemsipaşa)"
       ],
-      "ipucu": "Bilmediğin ya da gitmeyeceğin yerleri boş bırak.",
       "enCok": 3,
       "kosul": {
         "semt": "Üsküdar"
@@ -218,7 +252,9 @@ window.ANKET = Object.freeze({
       "bolum": 8,
       "entry": "339901812",
       "tip": "cok",
-      "soru": "İlk buluşma için en çok ne yapmayı seçersin? (en fazla 2)",
+      "sahne": "19:30 · Buluşma",
+      "soru": "İlk buluşmada en çok ne yapmak istersin?",
+      "ipucu": "En fazla iki.",
       "zorunlu": true,
       "secenekler": [
         "Kahve ya da tatlı",
@@ -229,6 +265,10 @@ window.ANKET = Object.freeze({
         "Müze, sergi ya da kitapçı",
         "Başka"
       ],
+      "etiketler": {
+        "Başka": "Diğer",
+        "İçki ya da bar": "Bir şeyler içmek (bar)"
+      },
       "enCok": 2
     },
     {
@@ -236,7 +276,9 @@ window.ANKET = Object.freeze({
       "bolum": 8,
       "entry": "1040182139",
       "tip": "cok",
+      "sahne": "Daha önce, telefonda",
       "soru": "Şu an hangi tanışma uygulamalarını kullanıyorsun?",
+      "ipucu": "Birden fazla seçebilirsin.",
       "zorunlu": true,
       "secenekler": [
         "Hiçbirini kullanmıyorum",
@@ -254,7 +296,9 @@ window.ANKET = Object.freeze({
       "bolum": 8,
       "entry": "854348469",
       "tip": "cok",
-      "soru": "Tanışma uygulamalarında seni en çok ne yoruyor? (en fazla 2)",
+      "sahne": "Daha önce, telefonda",
+      "soru": "Tanışma uygulamalarında seni en çok ne yoruyor?",
+      "ipucu": "En fazla iki. Hiç kullanmadıysan boş geçebilirsin.",
       "zorunlu": false,
       "secenekler": [
         "Sahte ya da şüpheli profiller",
@@ -264,7 +308,6 @@ window.ANKET = Object.freeze({
         "Önemli özellikler ücretli",
         "Hiçbiri, memnunum"
       ],
-      "ipucu": "Hiç kullanmadıysan boş bırakabilirsin.",
       "enCok": 2,
       "tekBasina": "Hiçbiri, memnunum"
     },
@@ -273,7 +316,8 @@ window.ANKET = Object.freeze({
       "bolum": 8,
       "entry": "1285321641",
       "tip": "tek",
-      "soru": "Eşleştikten sonra buluşmanın gününü, saatini ve yerini uygulamanın önermesini ne kadar isterdin?",
+      "sahne": "Salı 22:04 · Plan",
+      "soru": "Eşleşince uygulama buluşma için gün, saat ve yer önerse ne kadar isterdin?",
       "zorunlu": true,
       "secenekler": [
         "Hiç istemem",
@@ -288,7 +332,8 @@ window.ANKET = Object.freeze({
       "bolum": 8,
       "entry": "1797504258",
       "tip": "tek",
-      "soru": "Tanış açılınca dener misin?",
+      "sahne": "23:40",
+      "soru": "Son soru: tanış açılınca dener misin?",
       "zorunlu": true,
       "secenekler": [
         "Kesin denerim",

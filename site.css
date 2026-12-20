@@ -38,7 +38,7 @@ em { font-style: italic; }
   text-decoration: none; font-weight: 600; font-size: 16px; transition: background var(--gec-kisa), transform var(--gec-kisa); }
 .dugme:hover { background: #f0c47e; }
 .dugme:active { transform: scale(.97); }
-.dugme--kucuk { min-height: 40px; padding: 0 18px; font-size: 15px; }
+.dugme--kucuk { min-height: 44px; padding: 0 18px; font-size: 15px; }
 @media (max-width: 760px) { .ust nav { display: none; } .marka { font-size: 24px; } }
 
 /* ---------- geri sar: yapışkan sahne + akan duraklar ---------- */
@@ -78,7 +78,7 @@ em { font-style: italic; }
 .durak.gorunur > :nth-child(3) { transition-delay: 120ms; }
 .durak.gorunur > :nth-child(4) { transition-delay: 180ms; }
 .durak--acilis { min-height: 130svh; justify-content: flex-start; padding-top: clamp(120px, 24vh, 240px); }
-.ust-baslik { font-size: 15px; color: var(--krem-2); margin: 0 0 18px; }
+.ust-baslik { font-size: 15px; color: var(--krem-2); margin: 0 0 18px; text-wrap: balance; }
 h1 { font-size: clamp(52px, 7.6vw, 124px); line-height: .92; letter-spacing: -.035em; }
 .giris { font-size: clamp(18px, 1.5vw, 21px); max-width: 32ch; margin: 26px 0 0; color: var(--krem); }
 .kaydir { margin: 40px 0 0; font-size: 14px; color: var(--krem-2); }
@@ -141,12 +141,14 @@ h1 { font-size: clamp(52px, 7.6vw, 124px); line-height: .92; letter-spacing: -.0
 .son__ust { font: 15px var(--mono); color: var(--lamba); margin: 0 0 18px; }
 .son h2 { font-size: clamp(52px, 8vw, 132px); line-height: .92; letter-spacing: -.035em; }
 .son > p:not(.son__ust) { max-width: 36ch; font-size: 19px; color: var(--krem-2); margin: 28px 0; }
+.son > .son__not { max-width: 52ch; margin: -14px 0 0; font-size: 15px; }
 .eylem { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
 .eylem small { color: var(--krem-2); font-size: 14px; max-width: 40ch; }
 
 /* ---------- alt ---------- */
 .alt { padding: 48px var(--kenar) 0; border-top: 1px solid var(--cizgi); overflow: hidden; font-size: 15px; }
 .alt p { margin: 0 0 6px; }
+.alt p a { display: inline-block; padding-block: 12px; }
 .alt__marka { font: clamp(120px, 26vw, 380px)/.78 var(--serif); letter-spacing: -.05em; color: var(--gece-2); margin: 40px 0 0 !important; }
 
 /* ---------- dikey ekran: masa ortada ---------- */
@@ -166,6 +168,17 @@ h1 { font-size: clamp(52px, 7.6vw, 124px); line-height: .92; letter-spacing: -.0
   .giris { font-size: 17px; margin-top: 18px; }
   .saat { top: 68px; bottom: auto; }
   .saat__rakam { font-size: 36px; }
+  /* Yazı fotoğrafın aydınlık yerinden geçerken de okunsun. */
+  .durak h2, .durak p:not(.kart-satir), .durak__saat, .ust-baslik, h1 { text-shadow: 0 1px 14px rgba(14, 12, 11, .75), 0 0 2px rgba(14, 12, 11, .5); }
+}
+/* Kısa telefon ekranı (SE, Safari alt çubuğu açıkken): yazı fotoğrafın altına iner, saat küçülür; ikisi üst üste binmez. */
+@media (max-aspect-ratio: 1/1) and (max-height: 700px) {
+  .durak { padding-top: 48svh; }
+  .durak h2 { font-size: 30px; }
+  .durak--acilis { padding-top: 0; }
+  h1 { font-size: 40px; }
+  .saat__gun { display: none; }
+  .saat__rakam { font-size: 28px; }
 }
 
 /* ---------- hareket azaltma ---------- */
@@ -177,7 +190,7 @@ h1 { font-size: clamp(52px, 7.6vw, 124px); line-height: .92; letter-spacing: -.0
 }
 
 /* ---------- anket: sitenin içinde, her ekranda tek soru ---------- */
-.anket { scroll-margin-top: 16px; max-width: 680px; margin: 36px 0 0; padding: clamp(20px, 3vw, 32px); border-radius: 24px;
+.anket { scroll-margin-top: 84px; max-width: 680px; margin: 36px 0 0; padding: clamp(20px, 3vw, 32px); border-radius: 24px;
   background: rgba(26, 22, 19, .78); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px var(--cizgi); }
 .anket__ust { display: flex; align-items: center; gap: 14px; margin: 0 0 22px; }
 .anket__sayac { font: 500 14px/1 var(--mono); color: var(--lamba); white-space: nowrap; }
@@ -208,7 +221,24 @@ h1 { font-size: clamp(52px, 7.6vw, 124px); line-height: .92; letter-spacing: -.0
 .anket__hata:empty { display: none; }
 .anket__bitti h3 { margin: 0; font: 400 clamp(30px, 3.4vw, 40px)/1.1 var(--serif); outline: none; }
 .anket__bitti p { margin: 12px 0 0; color: var(--krem-2); }
-.anket__bitti .anket__haber { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
-.anket__haber .dugme { text-decoration: none; }
+.anket__sahne { margin: 0 0 10px; font: 500 13px/1.3 var(--mono); letter-spacing: .04em; color: var(--lamba); }
+.anket__son { font-style: italic; font-family: var(--serif); font-size: 18px !important; }
+/* açılış haberi: teşekkür ekranında isteğe bağlı e-posta (ayrı forma, ayrı istekle gider) */
+.anket__haber { margin: 28px 0 0; padding: 22px 0 0; border: 0; border-top: 1px solid var(--cizgi); min-width: 0; }
+.anket__haber legend { float: left; width: 100%; padding: 0; font: 400 clamp(22px, 2.4vw, 26px)/1.2 var(--serif); }
+.anket__bitti .haber__yazi { clear: both; margin: 0; padding-top: 8px; font-size: 15px; }
+.haber__etiket { display: block; margin: 18px 0 8px; font: 500 13px/1 var(--mono); letter-spacing: .04em; color: var(--krem-2); }
+.anket__haber input[type="email"] { display: block; width: 100%; max-width: 420px; min-height: 48px; padding: 0 18px; border: 1px solid rgba(239, 230, 218, .28);
+  border-radius: 999px; background: rgba(239, 230, 218, .06); color: var(--krem); font: inherit; font-size: 16px; }
+.anket__haber input[type="email"]:focus-visible { outline: 2px solid var(--lamba); outline-offset: 2px; }
+.anket__haber input[aria-invalid="true"] { border-color: #f2a48a; }
+.haber__riza { display: flex; gap: 12px; align-items: flex-start; max-width: 520px; margin: 16px 0 0; padding: 4px 0; font-size: 13px; line-height: 1.5; color: var(--krem-2); cursor: pointer; }
+.haber__riza input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--lamba); cursor: pointer; }
+.haber__riza a { color: var(--krem); text-underline-offset: 3px; }
+.haber__eylem { margin: 18px 0 0; }
+.haber__eylem .dugme { border: 0; font: inherit; font-weight: 600; cursor: pointer; }
+.haber__eylem .dugme:disabled { opacity: .6; cursor: progress; }
+.anket__geri:disabled { opacity: .4; cursor: progress; }
+.anket__haber-tamam { margin: 24px 0 0 !important; color: var(--krem) !important; outline: none; }
 .anket__kayit { margin: 16px 0 0 !important; font-size: 13px !important; color: var(--krem-2); }
 @media (prefers-reduced-motion: reduce) { .anket__cubuk i, .secim span { transition: none; } }
